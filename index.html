@@ -5,19 +5,19 @@
 <title>Enfold Mind Maps</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE  calm, tactile studio tool; nothing in the way of thinking
    IDEA   an ink sketch on a fresh sheet: ideas branch outward in coloured ink
    PICTURE the live map itself fills the screen
    COLOUR white paper, near-black ink, six committed branch inks
-   TYPE / LAYOUT  Inter throughout; slim top bar, full-bleed canvas, floating dock */
+   TYPE / LAYOUT  system font (SF Pro on Apple) throughout; slim top bar, full-bleed canvas, floating dock */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121317);--ink:light-dark(#17181c,#ecebe6);--mute:light-dark(#6b6d75,#9a9ca4);--line:light-dark(#e4e4e0,#2c2e35);--panel:light-dark(#fff,#1b1d22);--dot:light-dark(#d9d9d4,#2c2e35);--acc:light-dark(#2747d9,#8ea0ff);--shadow:0 10px 30px light-dark(rgba(20,20,30,.13),rgba(0,0,0,.55));
 --p0:light-dark(#2747d9,#8ea0ff);--p1:light-dark(#d9480f,#ff8f63);--p2:light-dark(#0b8f6a,#41d3a4);--p3:light-dark(#b0287a,#f27cc2);--p4:light-dark(#b87f00,#f2c14e);--p5:light-dark(#6b3fd4,#b49bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
 button:disabled{opacity:.4;cursor:default}
@@ -105,7 +105,7 @@ body.ro .edit-only{display:none!important}
  body.printing>*:not(#mapv){display:none!important}
  body.printing #mapv{position:absolute;left:0;top:0;right:auto;bottom:auto;width:var(--pw);height:var(--ph);display:block}
  body.printing #mapv>*:not(#stage):not(#printHead){display:none!important}
- body.printing #printHead{display:block;z-index:5;position:absolute;left:48px;top:32px;font:700 40px/1.15 Inter,system-ui,sans-serif;color:#17181c}
+ body.printing #printHead{display:block;z-index:5;position:absolute;left:48px;top:32px;font:700 40px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:#17181c}
  body.printing #printHead span{display:block}
  body.printing #printHead .asof{font-size:30px;font-weight:700;color:#2747d9;margin-bottom:8px}
  body.printing #printHead .sub{font-weight:400;font-size:22px;color:#6b6d75;margin-top:4px}
@@ -114,7 +114,7 @@ body.ro .edit-only{display:none!important}
  body.printing .node.sel,body.printing .node.peer{box-shadow:none}
  body.printing .node.peer::after{display:none}
 }
-.face{width:30px;height:30px;border-radius:50%;margin-left:-6px;display:grid;place-items:center;color:#fff;font:600 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid var(--panel);background:var(--c)}
+.face{width:30px;height:30px;border-radius:50%;margin-left:-6px;display:grid;place-items:center;color:#fff;font:600 13px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;border:2px solid var(--panel);background:var(--c)}
 #home .top{flex-wrap:wrap}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;outline:none;background:var(--bg);cursor:grab}
 #stage:active{cursor:grabbing}
@@ -124,15 +124,15 @@ body.ro .edit-only{display:none!important}
 .node{position:absolute;left:0;top:0;width:max-content;max-width:260px;padding:8px 13px;font-size:17px;border-radius:12px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none;cursor:pointer}
 .node.new{animation:pop .2s ease-out}
 @keyframes pop{from{opacity:0;scale:.9}}
-.node.d1{font-weight:600;font-size:19px;padding:9px 15px;border-width:2px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
-.node.root{background:var(--ink);color:var(--bg);border:0;font-size:25px;font-weight:700;padding:14px 22px;border-radius:16px;max-width:300px;text-align:center}
+.node.d1{font-weight:500;font-size:19px;padding:9px 15px;border-width:2px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.node.root{background:var(--ink);color:var(--bg);border:0;font-size:25px;font-weight:600;padding:14px 22px;border-radius:16px;max-width:300px;text-align:center}
 .node .t{display:block;min-width:1ch;outline:none}
 .node .t:empty::before{content:"New idea";color:var(--mute);font-weight:400}
 .node.root .t:empty::before{color:inherit;opacity:.6}
 .node.editing{cursor:text;user-select:text;-webkit-user-select:text}
 .node.sel{box-shadow:0 0 0 3px var(--acc)}
 .node.peer:not(.sel){box-shadow:0 0 0 2px var(--pc)}
-.node.peer::after{content:attr(data-who);position:absolute;left:0;bottom:calc(100% + 5px);font:600 12px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:4px 7px;border-radius:6px;background:var(--pc);color:#fff;white-space:nowrap;pointer-events:none}
+.node.peer::after{content:attr(data-who);position:absolute;left:0;bottom:calc(100% + 5px);font:600 12px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;padding:4px 7px;border-radius:6px;background:var(--pc);color:#fff;white-space:nowrap;pointer-events:none}
 .node.drop{box-shadow:0 0 0 3px var(--acc),0 0 0 8px color-mix(in srgb,var(--acc) 22%,transparent)}
 .node.drop-b{box-shadow:0 -5px 0 -1px var(--acc)}.node.drop-a{box-shadow:0 5px 0 -1px var(--acc)}
 .node.dragging{opacity:.3}
@@ -249,5 +249,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body></html>
