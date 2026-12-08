@@ -12,8 +12,8 @@
    PICTURE the live map itself fills the screen
    COLOUR white paper, near-black ink, six committed branch inks
    TYPE / LAYOUT  Nunito Sans throughout; slim top bar, full-bleed canvas, floating dock */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121317);--ink:light-dark(#17181c,#ecebe6);--mute:light-dark(#6b6d75,#9a9ca4);--line:light-dark(#e4e4e0,#2c2e35);--panel:light-dark(#fff,#1b1d22);--dot:light-dark(#d9d9d4,#2c2e35);--acc:light-dark(#2747d9,#8ea0ff);--shadow:0 10px 30px light-dark(rgba(20,20,30,.13),rgba(0,0,0,.55));
---p0:light-dark(#2747d9,#8ea0ff);--p1:light-dark(#d9480f,#ff8f63);--p2:light-dark(#0b8f6a,#41d3a4);--p3:light-dark(#b0287a,#f27cc2);--p4:light-dark(#b87f00,#f2c14e);--p5:light-dark(#6b3fd4,#b49bff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121317);--ink:light-dark(#17181c,#ecebe6);--mute:light-dark(#6b6d75,#9a9ca4);--line:light-dark(#e4e4e0,#2c2e35);--panel:light-dark(#fff,#1b1d22);--dot:light-dark(#d9d9d4,#2c2e35);--acc:light-dark(#8a7348,#d6c39a);--shadow:0 10px 30px light-dark(rgba(20,20,30,.13),rgba(0,0,0,.55));
+--p0:light-dark(#5b7186,#9fb3c6);--p1:light-dark(#b5653f,#e0a07e);--p2:light-dark(#5f7d5a,#a3c19d);--p3:light-dark(#8a5a6e,#c99aae);--p4:light-dark(#a07a35,#d9b676);--p5:light-dark(#3f7470,#8cc0bb)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -107,7 +107,7 @@ body.ro .edit-only{display:none!important}
  body.printing #mapv>*:not(#stage):not(#printHead){display:none!important}
  body.printing #printHead{display:block;z-index:5;position:absolute;left:48px;top:32px;font:700 40px/1.15 "Nunito Sans","Avenir Next",Avenir,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:#17181c}
  body.printing #printHead span{display:block}
- body.printing #printHead .asof{font-size:30px;font-weight:700;color:#2747d9;margin-bottom:8px}
+ body.printing #printHead .asof{font-size:30px;font-weight:700;color:#8a7348;margin-bottom:8px}
  body.printing #printHead .sub{font-weight:400;font-size:22px;color:#6b6d75;margin-top:4px}
  body.printing #stage{position:absolute;inset:0;overflow:visible;background:#fff!important}
  body.printing #curs,body.printing .tg{display:none!important}
@@ -124,11 +124,11 @@ body.ro .edit-only{display:none!important}
 .node{position:absolute;left:0;top:0;width:max-content;max-width:260px;padding:8px 13px;font-size:17px;border-radius:12px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none;cursor:pointer}
 .node.new{animation:pop .2s ease-out}
 @keyframes pop{from{opacity:0;scale:.9}}
-.node.node{background:color-mix(in srgb,var(--c) 5%,var(--bg));color:light-dark(#3f4256,#e4e3de)}.d2{background:color-mix(in srgb,var(--c) 13%,var(--bg));border-color:color-mix(in srgb,var(--c) 58%,transparent)}.d1{background:color-mix(in srgb,var(--c) 26%,var(--bg));border-color:color-mix(in srgb,var(--c) 75%,transparent);font-weight:700;font-size:21px;padding:9px 15px;border-width:2px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.node.node{background:color-mix(in srgb,var(--c) 5%,var(--bg));color:light-dark(#3f4256,#e4e3de)}.d2{background:color-mix(in srgb,var(--c) 13%,var(--bg));border-color:color-mix(in srgb,var(--c) 58%,transparent)}.d1{background:color-mix(in srgb,var(--c) 26%,var(--bg));border-color:color-mix(in srgb,var(--c) 75%,transparent);font-weight:600;font-size:21px;padding:9px 15px;border-width:2px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .node.root{background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:light-dark(#3f4256,#e4e3de);border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);font-size:27px;font-weight:800;padding:14px 22px;border-radius:16px;max-width:300px;text-align:center}
 .node .t{display:block;min-width:1ch;outline:none}
 .node .t:empty::before{content:"New idea";color:var(--mute);font-weight:400}
-.node.root .t:empty::before{color:inherit;opacity:.6}
+.node.root .t:empty::before{color:inherit;opacity:.6}.root.logo{background:color-mix(in srgb,#c8bea8 22%,var(--bg));border-color:#c8bea8;color:light-dark(#8c7a52,#d8ccb0);padding:18px 28px}.root.logo::before{content:"";display:block;width:180px;aspect-ratio:1121/264;margin:0 auto;background:currentColor;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}.root.logo:not(.editing) .t{font-size:0;min-width:0}.root.logo:not(.editing) .t::after{content:attr(data-rest);display:block;font-size:20px;font-weight:600;letter-spacing:.12em;margin-top:6px}.root.logo:not(.editing) .t[data-rest=""]::after{display:none}
 .node.editing{cursor:text;user-select:text;-webkit-user-select:text}
 .node.sel{box-shadow:0 0 0 3px var(--acc)}
 .node.peer:not(.sel){box-shadow:0 0 0 2px var(--pc)}
@@ -249,5 +249,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body></html>
