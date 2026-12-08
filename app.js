@@ -81,7 +81,7 @@ function render(){if(!mapId)return;buildKids();const r=rootId(),vis=[],depth={},
  paintPeers()}
 function updSel(p=true){for(const [id,el] of els)el.classList.toggle('sel',id===sel);const r=rootId();for(const b of document.querySelectorAll('#dock [data-need]'))b.disabled=!sel||(b.dataset.need==='nonroot'&&sel===r);for(const b of document.querySelectorAll('#sw button'))b.disabled=!sel||sel===r;if(p)pres({sel:sel||null})}
 function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;const g=24*view.k;stage.style.backgroundSize=`${g}px ${g}px`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`;for(const c of curs.children)c.style.transform=`translate(${c.dataset.x}px,${c.dataset.y}px) scale(${1/view.k})`}
-function fit(){const ids=Object.keys(pos);if(!ids.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}const W=stage.clientWidth,H=stage.clientHeight-80,k=Math.min(1.15,Math.max(.6,Math.min((W-80)/(c-a),(H-80)/(d-b))));view.k=k;view.x=W/2-(a+c)/2*k;view.y=H/2-(b+d)/2*k;applyView()}
+function fit(){const ids=Object.keys(pos);if(!ids.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}const W=stage.clientWidth,H=stage.clientHeight-80,k=Math.min(1.15,Math.max(W<600?.35:.6,Math.min((W-80)/(c-a),(H-80)/(d-b))));view.k=k;view.x=W/2-(a+c)/2*k;view.y=H/2-(b+d)/2*k;applyView()}
 function zoomTo(cx,cy,k2){const r=stage.getBoundingClientRect(),px=cx-r.left,py=cy-r.top;k2=Math.min(2.5,Math.max(.2,k2));view.x=px-(px-view.x)*k2/view.k;view.y=py-(py-view.y)*k2/view.k;view.k=k2;applyView()}
 function zoomCenter(f){const r=stage.getBoundingClientRect();zoomTo(r.left+r.width/2,r.top+r.height/2,view.k*f)}
 function scrollInto(id){const p=pos[id];if(!p)return;const W=stage.clientWidth,H=stage.clientHeight,sx=view.x+p.x*view.k,sy=view.y+p.y*view.k,sw=p.w*view.k,sh=p.h*view.k;let dx=0,dy=0;if(sx<30)dx=30-sx;else if(sx+sw>W-30)dx=W-30-sx-sw;if(sy<30)dy=30-sy;else if(sy+sh>H-120)dy=H-120-sy-sh;if(dx||dy){view.x+=dx;view.y+=dy;applyView()}}
@@ -91,26 +91,43 @@ function nav(k){const id=sel,n=nodes.get(id),P=pos[id],r=rootId();if(!n||!P)retu
  if(t){sel=t;updSel();scrollInto(t)}}
 
 /* ---- pointer ---- */
-const pts=new Map();let pan=null,pinch=null,drag=null,lastCur=0;
-stage.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.tg')||e.target.closest('a.lk'))return;const ne=e.target.closest('.node');
- if(ne){const id=ne.dataset.id;if(editing===id)return;if(editing)commit();sel=id;updSel();if(id!==rootId())drag={id,sx:e.clientX,sy:e.clientY,on:false};return}
- if(editing)commit();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{stage.setPointerCapture(e.pointerId)}catch(_){}
- if(pts.size===1)pan={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false};else if(pts.size===2){pan=null;const [p,q]=[...pts.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,k:view.k}}});
-stage.addEventListener('pointermove',e=>{const now=performance.now();if(now-lastCur>70){lastCur=now;const Rc=stage.getBoundingClientRect();pres({cur:{x:Math.round((e.clientX-Rc.left-view.x)/view.k),y:Math.round((e.clientY-Rc.top-view.y)/view.k)}})}
- if(drag){if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){const el=els.get(drag.id);if(!el){drag=null;return}drag.on=true;try{stage.setPointerCapture(e.pointerId)}catch(_){}const g=el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','peer','new');g.style.transform='';document.body.append(g);drag.g=g;drag.bad=new Set(sub(drag.id));el.classList.add('dragging')}
-  if(drag.on){drag.g.style.left=e.clientX+12+'px';drag.g.style.top=e.clientY+10+'px';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node:not(.ghost)'),tid=t&&!drag.bad.has(t.dataset.id)?t.dataset.id:null;let mode='drop';if(tid&&tid!==rootId()){const b=t.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;mode=f<.28?'drop-b':f>.72?'drop-a':'drop'}clearDrop();if(tid){els.get(tid)?.classList.add(mode);drag.t=tid;drag.mode=mode}else drag.t=null}return}
- if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&pts.size===2){const [p,q]=[...pts.values()];zoomTo((p.x+q.x)/2,(p.y+q.y)/2,pinch.k*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d)}
- else if(pan){const dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;if(Math.abs(dx)+Math.abs(dy)>3)pan.moved=true;view.x=pan.vx+dx;view.y=pan.vy+dy;applyView()}});
+const pts=new Map();let pan=null,pinch=null,drag=null,lastCur=0,lastTap={id:null,t:0};
+function cancelDrag(){if(!drag)return;clearTimeout(drag.timer);if(drag.on){drag.g&&drag.g.remove();els.get(drag.id)?.classList.remove('dragging');clearDrop()}els.get(drag.id)?.classList.remove('lift');drag=null}
+function startPinch(){const [p,q]=[...pts.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,k:view.k};pan=null}
+let lastPT='mouse';stage.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse';if(e.button>0||e.target.closest('.tg')||e.target.closest('a.lk'))return;
+ pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size>=2){cancelDrag();startPinch();try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
+ const ne=e.target.closest('.node'),touch=e.pointerType!=='mouse';
+ if(ne){const id=ne.dataset.id;if(editing===id)return;if(editing)commit();sel=id;updSel();
+  if(touch){pan={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,onNode:true};try{stage.setPointerCapture(e.pointerId)}catch(_){}
+   if(id!==rootId()){drag={id,sx:e.clientX,sy:e.clientY,on:false,touch:true,armed:false};drag.timer=setTimeout(()=>{if(drag&&drag.id===id&&!pan?.moved){drag.armed=true;pan=null;els.get(id)?.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},420)}}
+  else if(id!==rootId())drag={id,sx:e.clientX,sy:e.clientY,on:false};
+  return}
+ if(editing)commit();try{stage.setPointerCapture(e.pointerId)}catch(_){}
+ pan={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false}});
+stage.addEventListener('pointermove',e=>{const now=performance.now();if(e.pointerType==='mouse'&&now-lastCur>70){lastCur=now;const Rc=stage.getBoundingClientRect();pres({cur:{x:Math.round((e.clientX-Rc.left-view.x)/view.k),y:Math.round((e.clientY-Rc.top-view.y)/view.k)}})}
+ if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];zoomTo((p.x+q.x)/2,(p.y+q.y)/2,pinch.k*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d);return}
+ if(drag&&drag.touch&&!drag.armed){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8){clearTimeout(drag.timer);drag=null}}
+ if(drag&&(!drag.touch||drag.armed)){if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>(drag.touch?3:6)){const el=els.get(drag.id);if(!el){drag=null;return}drag.on=true;el.classList.remove('lift');try{stage.setPointerCapture(e.pointerId)}catch(_){}const g=el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','peer','new','lift');g.style.transform='';document.body.append(g);drag.g=g;drag.bad=new Set(sub(drag.id));el.classList.add('dragging')}
+  if(drag.on){const ox=drag.touch?-20:12,oy=drag.touch?-60:10;drag.g.style.left=e.clientX+ox+'px';drag.g.style.top=e.clientY+oy+'px';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node:not(.ghost)'),tid=t&&!drag.bad.has(t.dataset.id)?t.dataset.id:null;let mode='drop';if(tid&&tid!==rootId()){const b=t.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;mode=f<.28?'drop-b':f>.72?'drop-a':'drop'}clearDrop();if(tid){els.get(tid)?.classList.add(mode);drag.t=tid;drag.mode=mode}else drag.t=null}return}
+ if(pan&&pts.has(e.pointerId)){const dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;if(Math.abs(dx)+Math.abs(dy)>4)pan.moved=true;if(pan.moved){view.x=pan.vx+dx;view.y=pan.vy+dy;applyView()}}});
 function clearDrop(){for(const el of world.querySelectorAll('.drop,.drop-a,.drop-b'))el.classList.remove('drop','drop-a','drop-b')}
 function finishDrag(e){if(!drag.on)return;drag.g.remove();els.get(drag.id)?.classList.remove('dragging');clearDrop();const id=drag.id,n=nodes.get(id),r=rootId();if(!n)return;
  if(drag.t){const t=drag.t,tn=nodes.get(t);if(!tn)return;if(drag.mode==='drop'||t===r){if(t!==n.parent)moveTo(id,t,endOrder(t))}else{const pid=tn.parent;let s=kids(pid).filter(k=>k!==id);if(pid===r)s=s.filter(k=>sideOf(k)===sideOf(t));const i=s.indexOf(t),after=drag.mode==='drop-a',nb=s[after?i+1:i-1],o=tn.order||0,no=nb!=null?nodes.get(nb).order||0:o+(after?1:-1);moveTo(id,pid,(o+no)/2,pid===r?sideOf(t):null)}}
  else if(n.parent===r){const Rc=stage.getBoundingClientRect(),wx=(e.clientX-Rc.left-view.x)/view.k,sd=wx<0?'l':'r';if(sd!==sideOf(id))moveTo(id,r,endOrder(r),sd)}}
-const endP=e=>{if(drag){finishDrag(e);drag=null}if(pts.has(e.pointerId)){pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pan&&!pan.moved&&e.type==='pointerup'&&!pts.size){sel=null;updSel()}if(!pts.size)pan=null;else if(pts.size===1){const p=[...pts.values()][0];pan={sx:p.x,sy:p.y,vx:view.x,vy:view.y,moved:true}}}};
+const endP=e=>{const had=pts.has(e.pointerId);pts.delete(e.pointerId);
+ if(pinch){if(pts.size<2)pinch=null;if(pts.size===1){const p=[...pts.values()][0];pan={sx:p.x,sy:p.y,vx:view.x,vy:view.y,moved:true}}else pan=null;return}
+ if(drag){clearTimeout(drag.timer);els.get(drag.id)?.classList.remove('lift');if(drag.on&&e.type==='pointerup')finishDrag(e);else if(drag.on)cancelDrag();
+  else if(drag.touch&&e.type==='pointerup'&&!(pan&&pan.moved)){const now=Date.now();if(lastTap.id===drag.id&&now-lastTap.t<350){lastTap={id:null,t:0};startEdit(drag.id)}else lastTap={id:drag.id,t:now}}
+  drag=null}
+ else if(pan&&pan.onNode&&!pan.moved&&e.type==='pointerup'&&sel){const now=Date.now();if(lastTap.id===sel&&now-lastTap.t<350){lastTap={id:null,t:0};startEdit(sel)}else lastTap={id:sel,t:now}}
+ if(had&&pan&&!pan.moved&&!pan.onNode&&e.type==='pointerup'&&!pts.size){sel=null;updSel()}
+ if(!pts.size)pan=null};
 stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
 stage.addEventListener('pointerleave',()=>pres({cur:null}));
 stage.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomTo(e.clientX,e.clientY,view.k*Math.exp(-e.deltaY*.01));else{view.x-=e.deltaX;view.y-=e.deltaY;applyView()}},{passive:false});
-stage.addEventListener('dblclick',e=>{if(e.target.closest('.tg')||e.target.closest('a.lk'))return;const ne=e.target.closest('.node');if(ne)startEdit(ne.dataset.id);else addChild(rootId())});
+stage.addEventListener('dblclick',e=>{if(e.target.closest('.tg')||e.target.closest('a.lk')||editing)return;if(lastPT!=='mouse'&&!e.target.closest('.node'))return;const ne=e.target.closest('.node');if(ne)startEdit(ne.dataset.id);else addChild(rootId())});
 world.addEventListener('click',e=>{const tg=e.target.closest('.tg');if(tg){e.stopPropagation();toggle(tg.parentElement.dataset.id)}});
 
 /* ---- keyboard ---- */
@@ -178,9 +195,9 @@ let printing=null;
 function printMap(){if(!mapId)return;if(editing)commit();const ids=Object.keys(pos);if(!ids.length)return;
  const prevSel=sel;sel=null;updSel(false);
  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}
- const pad=48,head=90,W=Math.ceil(c-a+pad*2),H=Math.ceil(d-b+pad*2+head);
+ const pad=48,head=110,W=Math.ceil(c-a+pad*2),H=Math.ceil(d-b+pad*2+head);
  const m=maps.get(mapId)||{},title=m.title||'Mind map',today=new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
- const ph=$('#printHead');ph.textContent=title;const sp=document.createElement('span');sp.textContent='Snapshot '+today+(focusP&&people.has(focusP)?' · showing '+people.get(focusP).name:'');ph.append(sp);
+ const ph=$('#printHead');ph.replaceChildren();const asof=document.createElement('span');asof.className='asof';asof.textContent='As of '+new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});const tt=document.createElement('span');tt.className='ttl';tt.textContent=title;ph.append(asof,tt);if(focusP&&people.has(focusP)){const sp=document.createElement('span');sp.className='sub';sp.textContent='Showing '+people.get(focusP).name+"'s ideas";ph.append(sp)}
  const st=document.createElement('style');st.id='printPage';st.textContent=`@page{size:${W}px ${H}px;margin:0}`;document.head.append(st);
  const root=document.documentElement,prevTheme=root.dataset.theme;root.dataset.theme='light';
  const mv=$('#mapv');mv.style.setProperty('--pw',W+'px');mv.style.setProperty('--ph',H+'px');
@@ -197,11 +214,12 @@ function openMap(id){const pe=pendingEdit;closeMap();pendingEdit=pe;mapId=id;fit
  const nr=R('nodes/'+id),onN=s=>{clearTimeout(t);nodes=new Map(Object.entries(s.val()||{}).map(([k,v])=>[k,{...v}]));render()};nr.on('value',onN,()=>{clearTimeout(t);toast("This map couldn't load.")});offN=()=>nr.off('value',onN);
  myPres=R(`presence/${id}/${cid}`);myPres.onDisconnect().remove();myPres.set({name:myName,color:myColor,t:Date.now()}).catch(()=>{});
  const pr=R('presence/'+id),onP=s=>{here=Object.entries(s.val()||{}).map(([k,v])=>({...(v||{}),id:k}));paintPeers()};pr.on('value',onP);offP=()=>pr.off('value',onP);
- const hn=$('#hint');hn.style.opacity=1;clearTimeout(window.__ht);window.__ht=setTimeout(()=>hn.style.opacity=0,6000);stage.focus({preventScroll:true})}
+ const hn=$('#hint');if(matchMedia('(pointer:coarse)').matches)hn.textContent='Tap to select · Double-tap to edit · Press and hold to move · Pinch to zoom';hn.style.opacity=1;clearTimeout(window.__ht);window.__ht=setTimeout(()=>hn.style.opacity=0,6000);stage.focus({preventScroll:true})}
 function closeMap(){$('#ownPop').classList.add('hide');$('#detPop').classList.add('hide');focusP=null;if(editing)commit();if(offN)offN();if(offP)offP();offN=offP=null;if(myPres){myPres.onDisconnect().cancel();myPres.remove().catch(()=>{});myPres=null}here=[];mapId=null;nodes=new Map();for(const el of els.values())el.remove();els.clear();edges.innerHTML='';curs.replaceChildren();pos={};pendingEdit=null}
 let titleT;$('#title').addEventListener('input',()=>{const m=mapId,v=$('#title').value.trim()||'Untitled map';clearTimeout(titleT);titleT=setTimeout(()=>{if(maps.has(m))write(R('maps/'+m).update({title:v,updatedAt:Date.now()}))},600)});
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stage.focus()}});
 $('#back').onclick=()=>{location.hash=''};
+$('#undoTop').onclick=()=>undo();
 let ready=false;
 function route(){const h=location.hash.slice(1);if(/^m-[a-z0-9]{4,40}$/.test(h)){if(h.slice(2)!==mapId)openMap(h.slice(2))}else{closeMap();show('home');renderList()}}
 addEventListener('hashchange',()=>{if(ready)route()});

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Enfold Mind Maps</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,6 +90,9 @@ body.ro .edit-only{display:none!important}
 .chip.busy{color:var(--acc)}
 .btn{display:inline-grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
 #expBtn{min-height:30px;cursor:pointer;background:none}
+#undoTop{min-height:36px;padding:0 12px;border-radius:20px;font-size:14px;display:inline-flex;align-items:center;gap:2px}
+#undoTop span{font-size:18px;line-height:1}#undoTop b{font-weight:500}
+.node.lift{box-shadow:0 0 0 3px var(--acc),0 10px 24px rgba(0,0,0,.25)!important}
 #expMenu{position:fixed;top:56px;right:12px;z-index:40;display:grid;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:200px}
 #expMenu button{border:0;background:none;text-align:left;min-height:40px;border-radius:8px}
 #expMenu button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -101,7 +104,9 @@ body.ro .edit-only{display:none!important}
  body.printing #mapv{position:absolute;left:0;top:0;right:auto;bottom:auto;width:var(--pw);height:var(--ph);display:block}
  body.printing #mapv>*:not(#stage):not(#printHead){display:none!important}
  body.printing #printHead{display:block;z-index:5;position:absolute;left:48px;top:28px;font:700 26px/1.2 Inter,system-ui,sans-serif;color:#17181c}
- body.printing #printHead span{display:block;font-weight:400;font-size:13px;color:#6b6d75;margin-top:4px}
+ body.printing #printHead span{display:block}
+ body.printing #printHead .asof{font-size:15px;font-weight:600;color:#2747d9;margin-bottom:6px}
+ body.printing #printHead .sub{font-weight:400;font-size:13px;color:#6b6d75;margin-top:4px}
  body.printing #stage{position:absolute;inset:0;overflow:visible;background:#fff!important}
  body.printing #curs,body.printing .tg{display:none!important}
  body.printing .node.sel,body.printing .node.peer{box-shadow:none}
@@ -143,7 +148,7 @@ body.ro .edit-only{display:none!important}
 .ob{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;line-height:1.4;color:#fff;background:var(--oc);white-space:nowrap}
 .node.dim{opacity:.22}
 #who{display:flex;gap:6px;align-items:center;overflow-x:auto;max-width:46vw;scrollbar-width:none}
-#who button{min-height:32px;padding:0 10px;font-size:13px;border-radius:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+#who button{flex:none;min-height:32px;padding:0 10px;font-size:13px;border-radius:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 #who button i{width:9px;height:9px;border-radius:50%;background:var(--oc)}
 #who button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #who .lab{font-size:13px;color:var(--mute);white-space:nowrap}
@@ -171,8 +176,9 @@ body.ro .edit-only{display:none!important}
 </style>
 <section id="mapv" class="hide">
   <header class="top">
-    <button id="back" type="button">← Maps</button>
+    <button id="back" type="button" aria-label="All maps">←<span> Maps</span></button>
     <input id="title" aria-label="Map title" maxlength="120" autocomplete="off">
+    <button type="button" id="undoTop" aria-label="Undo"><span aria-hidden="true">↶</span><b> Undo</b></button>
     <div class="sp"></div>
     <div id="who" aria-label="Show ideas owned by"></div>
     <div id="faces" aria-label="People here" title="Click your circle to set your name"></div>
@@ -197,7 +203,7 @@ body.ro .edit-only{display:none!important}
 #nameBox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,15,.35)}
 .face.me{cursor:pointer}
 #modal label{display:block;font-size:14px;color:var(--mute)}
-@media(max-width:600px){#hint{display:none}#dock{bottom:8px;gap:4px;padding:6px}#dock button{padding:0 9px;font-size:14px}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
+@media(max-width:600px){#hint{bottom:70px;font-size:12px}#dock{bottom:8px;gap:4px;padding:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#dock button{padding:0 10px;font-size:14px;flex:none}#dock #sw{flex:none}#mapv .top{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}#mapv .top .sp{display:none}#title{flex:1 1 0;min-width:0}#who{order:9;max-width:none;width:100%}#undoTop b{display:none}#back span{display:none}#back{padding:0 8px}#undoTop{min-height:40px;width:40px;justify-content:center;padding:0}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
 </style>
   <div id="dock" role="toolbar" aria-label="Map tools">
     <button type="button" data-a="child" data-need="any" class="edit-only">+ Child</button>
@@ -234,5 +240,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=8"></script>
 </body></html>
