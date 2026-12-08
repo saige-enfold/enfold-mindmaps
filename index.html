@@ -139,8 +139,8 @@ body.ro .edit-only{display:none!important}
 .ghost{position:fixed!important;width:max-content;z-index:60;pointer-events:none;opacity:.92;box-shadow:var(--shadow)}
 .node .nt{display:block;font-size:13px;font-weight:400;line-height:1.35;color:var(--mute);margin-top:3px}
 .node.root .nt{color:inherit;opacity:.75}
-.node .lks{display:flex;gap:5px;margin-top:6px}
-.lk{font-size:13px;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;border:0;color:#fff;text-decoration:none;background:#f06a6a;cursor:pointer;display:inline-flex;align-items:center;gap:5px}.lk.doc{background:#4285f4}
+.node .lks{display:none;gap:5px;position:absolute;left:0;top:calc(100% + 6px);z-index:6}.node.sel .lks{display:flex}body.printing .node .lks{display:block;inset:0;top:0}body.printing .node .lk{position:absolute;inset:0;opacity:0}body.printing .node .lk.doc{display:none}.lk{box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.lk{font-size:12px;font-weight:600;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid color-mix(in srgb,#f06a6a 45%,transparent);color:#d94f4f;text-decoration:none;background:color-mix(in srgb,#f06a6a 10%,var(--bg));cursor:pointer;display:inline-flex;align-items:center}.lk.doc{border-color:color-mix(in srgb,#4285f4 45%,transparent);color:#3b73d6;background:color-mix(in srgb,#4285f4 10%,var(--bg))}
 .lk:hover{filter:brightness(1.08)}
 #detPop label{display:block;font-size:13px;color:var(--mute);margin:8px 6px 4px}
 #detPop input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
@@ -148,7 +148,7 @@ body.ro .edit-only{display:none!important}
 #detPop .row button{min-height:40px}
 .node .o{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .ob{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;line-height:1.4;color:#fff;background:var(--oc);white-space:nowrap}
-.node.dim{opacity:.22}
+.node.dim{opacity:.12}
 #who{display:flex;gap:6px;align-items:center;overflow-x:auto;max-width:46vw;scrollbar-width:none}
 #who button{flex:none;min-height:32px;padding:0 10px;font-size:13px;border-radius:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 #who button i{width:9px;height:9px;border-radius:50%;background:var(--oc)}
@@ -249,5 +249,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body></html>
