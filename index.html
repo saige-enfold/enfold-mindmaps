@@ -130,7 +130,7 @@ body.ro .edit-only{display:none!important}
 .node .t:empty::before{content:"New idea";color:var(--mute);font-weight:400}
 .node.root .t:empty::before{color:inherit;opacity:.6}.root.logo{background:color-mix(in srgb,#c8bea8 22%,var(--bg));border-color:#c8bea8;color:light-dark(#8c7a52,#d8ccb0);padding:18px 28px}.root.logo::before{content:"";display:block;width:180px;aspect-ratio:1121/264;margin:0 auto;background:currentColor;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}.root.logo:not(.editing) .t{font-size:0;min-width:0}.root.logo:not(.editing) .t::after{content:attr(data-rest);display:block;font-size:20px;font-weight:600;letter-spacing:.12em;margin-top:6px}.root.logo:not(.editing) .t[data-rest=""]::after{display:none}
 .node.editing{cursor:text;user-select:text;-webkit-user-select:text}
-.node.sel{box-shadow:0 0 0 3px var(--acc)}
+.node.sel{box-shadow:0 0 0 3px var(--acc);z-index:30}
 .node.peer:not(.sel){box-shadow:0 0 0 2px var(--pc)}
 .node.peer::after{content:attr(data-who);position:absolute;left:0;bottom:calc(100% + 5px);font:600 12px/1 "Nunito Sans","Avenir Next",Avenir,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;padding:4px 7px;border-radius:6px;background:var(--pc);color:#fff;white-space:nowrap;pointer-events:none}
 .node.drop{box-shadow:0 0 0 3px var(--acc),0 0 0 8px color-mix(in srgb,var(--acc) 22%,transparent)}
@@ -249,5 +249,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body></html>
