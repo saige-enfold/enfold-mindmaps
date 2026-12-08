@@ -43,8 +43,7 @@ body.ro .edit-only{display:none!important}
 <section id="gate" class="center hide">
   <form class="card" id="gateForm">
     <h1>Mind maps</h1>
-    <p>Enter the team password to open the shared maps.</p>
-    <input type="text" id="gateName" autocomplete="name" placeholder="Your name" aria-label="Your name" maxlength="40" required>
+    <p>Enter the team password.</p>
     <input type="password" id="gatePw" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
     <button class="pri" type="submit">Open maps</button>
     <button type="button" id="gateCreate" class="hide">Start a new space with this password</button>
@@ -128,7 +127,7 @@ body.ro .edit-only{display:none!important}
     <button id="back" type="button">← Maps</button>
     <input id="title" aria-label="Map title" maxlength="120" autocomplete="off">
     <div class="sp"></div>
-    <div id="faces" aria-label="People here"></div>
+    <div id="faces" aria-label="People here" title="Click your circle to set your name"></div>
     <button type="button" id="expBtn" class="chip">Export</button>
     <span class="chip" id="status" aria-live="polite">All changes saved</span>
   </header>
@@ -145,6 +144,8 @@ body.ro .edit-only{display:none!important}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:70;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100% - 24px)}
 #toast button{min-height:34px;background:none;color:inherit;border-color:color-mix(in srgb,var(--bg) 35%,transparent);font-weight:600}
 #modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,15,.35)}
+#nameBox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,15,.35)}
+.face.me{cursor:pointer}
 #modal label{display:block;font-size:14px;color:var(--mute)}
 @media(max-width:600px){#hint{display:none}#dock{bottom:8px;gap:4px;padding:6px}#dock button{padding:0 9px;font-size:14px}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
 </style>
@@ -163,6 +164,7 @@ body.ro .edit-only{display:none!important}
   <p id="hint" class="edit-only">Tab adds a child · Enter adds a sibling · Start typing to rename · Drag an idea onto another to move it · Ctrl+scroll or pinch to zoom</p>
 </section>
 
+<div id="nameBox" class="hide" role="dialog" aria-label="Your name"><form id="nameForm" class="card"><h2>Your name</h2><p>Shown on your cursor so others know who's editing.</p><input id="nameIn" maxlength="40" autocomplete="name" placeholder="Your name"><div class="row"><button class="pri" type="submit">Save</button><button type="button" id="nameX">Cancel</button></div></form></div>
 <div id="toast" class="hide" role="status"></div>
 <div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mh">
   <form class="card" id="pwForm">

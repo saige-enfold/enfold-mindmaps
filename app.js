@@ -130,9 +130,9 @@ function pres(p){if(!myPres)return;Object.assign(presQ,p);if(presT)return;presT=
 function initials(n){return(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
 function paintPeers(){const F=$('#faces');F.replaceChildren();curs.replaceChildren();for(const el of els.values())if(el.classList.contains('peer')){el.classList.remove('peer');delete el.dataset.who}
  const list=[{id:cid,name:myName,color:myColor,me:true},...here.filter(p=>p.id!==cid)];let n=0;
- for(const p of list){if(++n>6)break;const f=document.createElement('span');f.className='face';f.style.setProperty('--c',okC(p.color));f.textContent=initials(p.name);f.title=p.me?(p.name||'You')+' (you)':(p.name||'Someone');F.append(f)}
+ for(const p of list){if(++n>6)break;const f=document.createElement('span');f.className='face';f.style.setProperty('--c',okC(p.color));f.textContent=initials(p.name);f.title=p.me?(p.name||'Set your name')+' (you)':(p.name||'Guest');if(p.me){f.classList.add('me');f.onclick=openName}F.append(f)}
  if(list.length>6){const s=document.createElement('span');s.className='more';s.textContent='+'+(list.length-6);F.append(s)}
- for(const p of here){if(p.id===cid)continue;const c=okC(p.color),nm=typeof p.name==='string'&&p.name?p.name.slice(0,40):'Someone';
+ for(const p of here){if(p.id===cid)continue;const c=okC(p.color),nm=typeof p.name==='string'&&p.name?p.name.slice(0,40):'Guest';
   if(typeof p.sel==='string'&&els.has(p.sel)){const el=els.get(p.sel);el.classList.add('peer');el.style.setProperty('--pc',c);el.dataset.who=nm}
   const cu=p.cur;if(cu&&Number.isFinite(cu.x)&&Number.isFinite(cu.y)){const d=document.createElement('div');d.className='cur';d.dataset.x=cu.x;d.dataset.y=cu.y;d.style.transform=`translate(${cu.x}px,${cu.y}px) scale(${1/view.k})`;d.innerHTML='<svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l15 9-7 1.5L5.5 20z" stroke="#fff" stroke-width="1.5"/></svg>';d.querySelector('path').style.fill=c;const s=document.createElement('span');s.textContent=nm;s.style.background=c;d.append(s);curs.append(d)}}}
 
@@ -169,13 +169,13 @@ addEventListener('hashchange',()=>{if(ready)route()});
 async function keyFor(pw){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('enfold-mindmaps:v1:'+pw));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let offMeta=null,offMaps=null;
 function lock(msg){closeMap();if(offMeta)offMeta();if(offMaps)offMaps();offMeta=offMaps=null;ready=false;K=null;ls.del('mm-key');maps=new Map();mapsReady=false;gate(msg)}
-function gate(msg){show('gate');$('#gateName').value=myName||'';$('#gatePw').value='';$('#gateErr').textContent=msg||'';$('#gateCreate').classList.add('hide');setTimeout(()=>($('#gateName').value?$('#gatePw'):$('#gateName')).focus(),50)}
+function gate(msg){show('gate');$('#gatePw').value='';$('#gateErr').textContent=msg||'';$('#gateCreate').classList.add('hide');setTimeout(()=>$('#gatePw').focus(),50)}
 async function enter(key){K=key;base='spaces/'+K;ls.set('mm-key',K);
  const mr=R('meta'),onM=s=>{if(!s.exists()&&ready)lock('The password was changed. Ask your team for the new one.')};mr.on('value',onM);offMeta=()=>mr.off('value',onM);
  const t=setTimeout(()=>{if(!mapsReady&&!maps.size){$('#list').replaceChildren();const p=document.createElement('div');p.className='empty';p.textContent="Can't reach the saved maps yet. They'll show up when the connection returns.";$('#list').append(p)}},10000);
  const ar=R('maps'),onA=s=>{mapsReady=true;clearTimeout(t);maps=new Map(Object.entries(s.val()||{}).map(([k,v])=>[k,{...v}]));if(!mapId)renderList();else{const m=maps.get(mapId);if(m&&document.activeElement!==$('#title'))$('#title').value=m.title||'';if(!m){toast('That map was deleted.');location.hash=''}}};ar.on('value',onA);offMaps=()=>ar.off('value',onA);
  ready=true;route()}
-$('#gateForm').onsubmit=async e=>{e.preventDefault();const nm=$('#gateName').value.trim(),pw=$('#gatePw').value;if(!nm||!pw)return;myName=nm.slice(0,40);ls.set('mm-name',myName);$('#gateErr').textContent='Checking…';
+$('#gateForm').onsubmit=async e=>{e.preventDefault();const pw=$('#gatePw').value;if(!pw)return;$('#gateErr').textContent='Checking…';
  try{const k=await keyFor(pw);const s=await fdb.ref('spaces/'+k+'/meta').get();if(s.exists()){$('#gateErr').textContent='';enter(k)}else{$('#gateErr').textContent="That password doesn't match any team space.";const c=$('#gateCreate');c.classList.remove('hide');c.onclick=async()=>{try{await fdb.ref('spaces/'+k+'/meta').set({createdAt:Date.now()});$('#gateErr').textContent='';c.classList.add('hide');enter(k)}catch(_){$('#gateErr').textContent="Couldn't create the space. Check your connection."}}}}catch(_){$('#gateErr').textContent="Couldn't reach the server. Check your connection."}};
 $('#outBtn').onclick=()=>lock('');
 $('#lockBtn').onclick=()=>{$('#modal').classList.remove('hide');$('#pwNew').value='';setTimeout(()=>$('#pwNew').focus(),50)};
@@ -184,13 +184,16 @@ $('#modal').addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').class
 $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwNew').value;if(pw.length<6){$('#pwState').textContent='Use at least 6 characters.';return}$('#pwState').textContent='Moving every map to the new password…';
  try{const k2=await keyFor(pw);if(k2===K){$('#modal').classList.add('hide');return}const s=await fdb.ref(base).get();const v=s.val()||{};delete v.presence;v.meta={createdAt:Date.now()};await fdb.ref('spaces/'+k2).set(v);const old=K;ready=false;closeMap();if(offMeta)offMeta();if(offMaps)offMaps();await fdb.ref('spaces/'+old).remove();$('#modal').classList.add('hide');$('#pwState').textContent='Everyone on the team uses this one password.';enter(k2);toast('Password changed. Share the new one with your team.')}catch(_){$('#pwState').textContent="Couldn't change the password. Nothing was moved."}};
 
+function openName(){$('#nameBox').classList.remove('hide');$('#nameIn').value=myName;setTimeout(()=>$('#nameIn').focus(),50)}
+$('#nameX').onclick=()=>$('#nameBox').classList.add('hide');
+$('#nameForm').onsubmit=e=>{e.preventDefault();myName=$('#nameIn').value.trim().slice(0,40);ls.set('mm-name',myName);$('#nameBox').classList.add('hide');if(myPres)myPres.update({name:myName}).catch(()=>{});paintPeers()};
 /* ---- start ---- */
 (async()=>{if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.databaseURL){$('#bootMsg').textContent="The site isn't connected to its database yet.";return}
  firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.database();
  fdb.ref('.info/connected').on('value',s=>{online=!!s.val();status()});
  myName=ls.get('mm-name')||'';myColor=ls.get('mm-color')||CUR_COLORS[Math.floor(Math.random()*CUR_COLORS.length)];ls.set('mm-color',myColor);
  const k=ls.get('mm-key');
- if(k&&/^[0-9a-f]{64}$/.test(k)&&myName){try{const s=await Promise.race([fdb.ref('spaces/'+k+'/meta').get(),new Promise((_,j)=>setTimeout(j,10000))]);if(s.exists())return enter(k)}catch(_){}}
+ if(k&&/^[0-9a-f]{64}$/.test(k)){try{const s=await Promise.race([fdb.ref('spaces/'+k+'/meta').get(),new Promise((_,j)=>setTimeout(j,10000))]);if(s.exists())return enter(k)}catch(_){}}
  gate('');
 })();
 }
