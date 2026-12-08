@@ -80,8 +80,8 @@ function render(){if(!mapId)return;buildKids();const r=rootId(),vis=[],depth={},
  if(!fitted&&vis.length){fitted=true;fit()}
  paintPeers()}
 function updSel(p=true){for(const [id,el] of els)el.classList.toggle('sel',id===sel);const r=rootId();for(const b of document.querySelectorAll('#dock [data-need]'))b.disabled=!sel||(b.dataset.need==='nonroot'&&sel===r);for(const b of document.querySelectorAll('#sw button'))b.disabled=!sel||sel===r;if(p)pres({sel:sel||null})}
-function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;const g=24*view.k;stage.style.backgroundSize=`${g}px ${g}px`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`;for(const c of curs.children)c.style.transform=`translate(${c.dataset.x}px,${c.dataset.y}px) scale(${1/view.k})`}
-function fit(){const ids=Object.keys(pos);if(!ids.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}const W=stage.clientWidth,H=stage.clientHeight-80,k=Math.min(1.15,Math.max(W<600?.35:.6,Math.min((W-80)/(c-a),(H-80)/(d-b))));view.k=k;view.x=W/2-(a+c)/2*k;view.y=H/2-(b+d)/2*k;applyView()}
+function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;for(const c of curs.children)c.style.transform=`translate(${c.dataset.x}px,${c.dataset.y}px) scale(${1/view.k})`}
+function fit(){const ids=Object.keys(pos);if(!ids.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}const W=stage.clientWidth,H=stage.clientHeight-80,k=Math.min(1.25,Math.max(W<600?.42:.7,1.1*Math.min((W-80)/(c-a),(H-80)/(d-b))));view.k=k;view.x=W/2-(a+c)/2*k;view.y=H/2-(b+d)/2*k;applyView()}
 function zoomTo(cx,cy,k2){const r=stage.getBoundingClientRect(),px=cx-r.left,py=cy-r.top;k2=Math.min(2.5,Math.max(.2,k2));view.x=px-(px-view.x)*k2/view.k;view.y=py-(py-view.y)*k2/view.k;view.k=k2;applyView()}
 function zoomCenter(f){const r=stage.getBoundingClientRect();zoomTo(r.left+r.width/2,r.top+r.height/2,view.k*f)}
 function scrollInto(id){const p=pos[id];if(!p)return;const W=stage.clientWidth,H=stage.clientHeight,sx=view.x+p.x*view.k,sy=view.y+p.y*view.k,sw=p.w*view.k,sh=p.h*view.k;let dx=0,dy=0;if(sx<30)dx=30-sx;else if(sx+sw>W-30)dx=W-30-sx-sw;if(sy<30)dy=30-sy;else if(sy+sh>H-120)dy=H-120-sy-sh;if(dx||dy){view.x+=dx;view.y+=dy;applyView()}}
@@ -131,7 +131,7 @@ stage.addEventListener('dblclick',e=>{if(e.target.closest('.tg')||e.target.close
 world.addEventListener('click',e=>{const tg=e.target.closest('.tg');if(tg){e.stopPropagation();toggle(tg.parentElement.dataset.id)}});
 
 /* ---- keyboard ---- */
-document.addEventListener('keydown',e=>{if($('#mapv').classList.contains('hide')||!$('#modal').classList.contains('hide'))return;
+document.addEventListener('keydown',e=>{if($('#mapv').classList.contains('hide')||!$('#modal').classList.contains('hide')||!$('#nameBox').classList.contains('hide'))return;
  if(editing){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commit()}else if(e.key==='Tab'){e.preventDefault();const id=editing;commit();e.shiftKey?addSibling(id):addChild(id)}else if(e.key==='Escape'){e.preventDefault();commit()}return}
  if(e.target.closest&&e.target.closest('input,textarea,[contenteditable="true"],[contenteditable="plaintext-only"]'))return;
  const mod=e.metaKey||e.ctrlKey;if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}if(mod||e.altKey)return;
@@ -168,7 +168,7 @@ function pres(p){if(!myPres)return;Object.assign(presQ,p);if(presT)return;presT=
 function initials(n){return(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
 function paintPeers(){const F=$('#faces');F.replaceChildren();curs.replaceChildren();for(const el of els.values())if(el.classList.contains('peer')){el.classList.remove('peer');delete el.dataset.who}
  const list=[{id:cid,name:myName,color:myColor,me:true},...here.filter(p=>p.id!==cid)];let n=0;
- for(const p of list){if(++n>6)break;const f=document.createElement('span');f.className='face';f.style.setProperty('--c',okC(p.color));f.textContent=initials(p.name);f.title=p.me?(p.name||'Set your name')+' (you)':(p.name||'Guest');if(p.me){f.classList.add('me');f.onclick=openName}F.append(f)}
+ for(const p of list){if(++n>6)break;const f=document.createElement('span');f.className='face';f.style.setProperty('--c',okC(p.color));f.textContent=initials(p.name);f.title=p.me?(p.name||'Set your name')+' (you)':(p.name||'Guest');if(p.me){f.classList.add('me');f.onclick=()=>openName(false)}F.append(f)}
  if(list.length>6){const s=document.createElement('span');s.className='more';s.textContent='+'+(list.length-6);F.append(s)}
  for(const p of here){if(p.id===cid)continue;const c=okC(p.color),nm=typeof p.name==='string'&&p.name?p.name.slice(0,40):'Guest';
   if(typeof p.sel==='string'&&els.has(p.sel)){const el=els.get(p.sel);el.classList.add('peer');el.style.setProperty('--pc',c);el.dataset.who=nm}
@@ -234,7 +234,7 @@ async function enter(key){K=key;base='spaces/'+K;ls.set('mm-key',K);
  const t=setTimeout(()=>{if(!mapsReady&&!maps.size){$('#list').replaceChildren();const p=document.createElement('div');p.className='empty';p.textContent="Can't reach the saved maps yet. They'll show up when the connection returns.";$('#list').append(p)}},10000);
  const ar=R('maps'),onA=s=>{mapsReady=true;clearTimeout(t);maps=new Map(Object.entries(s.val()||{}).map(([k,v])=>[k,{...v}]));if(!mapId)renderList();else{const m=maps.get(mapId);if(m&&document.activeElement!==$('#title'))$('#title').value=m.title||'';if(!m){toast('That map was deleted.');location.hash=''}}};ar.on('value',onA);offMaps=()=>ar.off('value',onA);
  const pr2=R('people'),onPe=s=>{people=new Map(Object.entries(s.val()||{}).filter(([,v])=>v&&typeof v.name==='string'));if(focusP&&!people.has(focusP))focusP=null;render()};pr2.on('value',onPe);const om=offMaps;offMaps=()=>{om();pr2.off('value',onPe)};
- ready=true;route()}
+ ready=true;route();if(!myName)setTimeout(()=>openName(true),300)}
 $('#gateForm').onsubmit=async e=>{e.preventDefault();const pw=$('#gatePw').value;if(!pw)return;$('#gateErr').textContent='Checking…';
  try{const k=await keyFor(pw);const s=await fdb.ref('spaces/'+k+'/meta').get();if(s.exists()){$('#gateErr').textContent='';enter(k)}else{$('#gateErr').textContent="That password doesn't match any team space.";const c=$('#gateCreate');c.classList.remove('hide');c.onclick=async()=>{try{await fdb.ref('spaces/'+k+'/meta').set({createdAt:Date.now()});$('#gateErr').textContent='';c.classList.add('hide');enter(k)}catch(_){$('#gateErr').textContent="Couldn't create the space. Check your connection."}}}}catch(_){$('#gateErr').textContent="Couldn't reach the server. Check your connection."}};
 $('#outBtn').onclick=()=>lock('');
@@ -244,9 +244,17 @@ $('#modal').addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').class
 $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwNew').value;if(pw.length<6){$('#pwState').textContent='Use at least 6 characters.';return}$('#pwState').textContent='Moving every map to the new password…';
  try{const k2=await keyFor(pw);if(k2===K){$('#modal').classList.add('hide');return}const s=await fdb.ref(base).get();const v=s.val()||{};delete v.presence;v.meta={createdAt:Date.now()};await fdb.ref('spaces/'+k2).set(v);const old=K;ready=false;closeMap();if(offMeta)offMeta();if(offMaps)offMaps();await fdb.ref('spaces/'+old).remove();$('#modal').classList.add('hide');$('#pwState').textContent='Everyone on the team uses this one password.';enter(k2);toast('Password changed. Share the new one with your team.')}catch(_){$('#pwState').textContent="Couldn't change the password. Nothing was moved."}};
 
-function openName(){$('#nameBox').classList.remove('hide');$('#nameIn').value=myName;setTimeout(()=>$('#nameIn').focus(),50)}
+const TEAM=['Scott','Saige','Steve','Austin','Arthur'];
+function setName(n){n=String(n||'').trim().slice(0,40);if(!n)return;myName=n;ls.set('mm-name',n);const pe=[...people.values()].find(p=>String(p.name).toLowerCase()===n.toLowerCase());if(pe){myColor=pcol(pe);ls.set('mm-color',myColor)}$('#nameBox').classList.add('hide');if(myPres)myPres.update({name:myName,color:myColor}).catch(()=>{});paintPeers()}
+function openName(force){const B=$('#whoBtns');B.replaceChildren();for(const n of TEAM){const b=document.createElement('button');b.type='button';const pe=[...people.values()].find(p=>String(p.name).toLowerCase()===n.toLowerCase());const i=document.createElement('i');i.style.setProperty('--oc',pe?pcol(pe):'var(--mute)');b.append(i,document.createTextNode(n));b.classList.toggle('on',myName===n);b.onclick=()=>setName(n);B.append(b)}
+ $('#nameIn').value=TEAM.includes(myName)?'':myName;$('#nameX').classList.toggle('hide',!!force);$('#nameBox').classList.remove('hide')}
 $('#nameX').onclick=()=>$('#nameBox').classList.add('hide');
-$('#nameForm').onsubmit=e=>{e.preventDefault();myName=$('#nameIn').value.trim().slice(0,40);ls.set('mm-name',myName);$('#nameBox').classList.add('hide');if(myPres)myPres.update({name:myName}).catch(()=>{});paintPeers()};
+$('#nameForm').onsubmit=e=>{e.preventDefault();setName($('#nameIn').value)};
+/* ---- day / night ---- */
+const THEMES=[['system','◐ System'],['light','☀ Day'],['dark','☾ Night']];
+function setTheme(t){const root=document.documentElement;if(t==='light'||t==='dark')root.dataset.theme=t;else delete root.dataset.theme;ls.set('mm-theme',t);const lab=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];for(const b of document.querySelectorAll('.themeBtn')){b.textContent=lab;b.title='View: '+lab.slice(2)+'. Tap to switch.'}}
+for(const b of document.querySelectorAll('.themeBtn'))b.onclick=()=>{const cur=ls.get('mm-theme')||'system';const i=THEMES.findIndex(x=>x[0]===cur);setTheme(THEMES[(i+1)%THEMES.length][0])};
+setTheme(ls.get('mm-theme')||'system');
 /* ---- start ---- */
 (async()=>{if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.databaseURL){$('#bootMsg').textContent="The site isn't connected to its database yet.";return}
  firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.database();

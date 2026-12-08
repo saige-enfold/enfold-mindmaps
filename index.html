@@ -52,7 +52,7 @@ body.ro .edit-only{display:none!important}
 </section>
 
 <style>
-#home{position:fixed;inset:0;overflow:auto;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.3px) 0 0/24px 24px}
+#home{position:fixed;inset:0;overflow:auto;background:var(--bg)}
 .top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,16px)}
 .top .sp{flex:1}
 #home .top{padding-top:clamp(24px,5vw,56px)}
@@ -73,7 +73,7 @@ body.ro .edit-only{display:none!important}
 .empty button{margin-top:14px}
 </style>
 <section id="home" class="hide">
-  <header class="top"><h1>Mind maps</h1><div class="sp"></div><label class="btn" for="importIn">Import</label><input type="file" id="importIn" accept=".json,application/json" class="hide"><button id="lockBtn" type="button">Password</button><button id="outBtn" type="button">Lock</button><button id="newBtn" class="pri" type="button">New map</button></header>
+  <header class="top"><h1>Mind maps</h1><div class="sp"></div><button type="button" class="themeBtn btn" aria-label="Switch day or night view"></button><label class="btn" for="importIn">Import</label><input type="file" id="importIn" accept=".json,application/json" class="hide"><button id="lockBtn" type="button">Password</button><button id="outBtn" type="button">Lock</button><button id="newBtn" class="pri" type="button">New map</button></header>
   <p id="count"></p>
   <div id="list" class="grid"></div>
 </section>
@@ -90,6 +90,8 @@ body.ro .edit-only{display:none!important}
 .chip.busy{color:var(--acc)}
 .btn{display:inline-grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
 #expBtn{min-height:30px;cursor:pointer;background:none}
+#back,#mapv .themeBtn,#undoTop,#expBtn,#status,#faces{flex:none;white-space:nowrap}
+#mapv .themeBtn{min-height:36px;padding:0 12px;border-radius:20px;font-size:14px;white-space:nowrap}
 #undoTop{min-height:36px;padding:0 12px;border-radius:20px;font-size:14px;display:inline-flex;align-items:center;gap:2px}
 #undoTop span{font-size:18px;line-height:1}#undoTop b{font-weight:500}
 .node.lift{box-shadow:0 0 0 3px var(--acc),0 10px 24px rgba(0,0,0,.25)!important}
@@ -114,7 +116,7 @@ body.ro .edit-only{display:none!important}
 }
 .face{width:30px;height:30px;border-radius:50%;margin-left:-6px;display:grid;place-items:center;color:#fff;font:600 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid var(--panel);background:var(--c)}
 #home .top{flex-wrap:wrap}
-#stage{flex:1;position:relative;overflow:hidden;touch-action:none;outline:none;background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);cursor:grab}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;outline:none;background:var(--bg);cursor:grab}
 #stage:active{cursor:grabbing}
 #world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 #edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -151,7 +153,7 @@ body.ro .edit-only{display:none!important}
 #who button{flex:none;min-height:32px;padding:0 10px;font-size:13px;border-radius:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 #who button i{width:9px;height:9px;border-radius:50%;background:var(--oc)}
 #who button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#who .lab{font-size:13px;color:var(--mute);white-space:nowrap}
+#who .lab{flex:none;font-size:13px;color:var(--mute);white-space:nowrap}
 #ownPop,#detPop{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px}
 #ownPop h3{margin:2px 6px 8px;font-size:14px;color:var(--mute);font-weight:600}
 #ownList{display:grid;gap:2px;max-height:260px;overflow:auto}
@@ -178,6 +180,7 @@ body.ro .edit-only{display:none!important}
   <header class="top">
     <button id="back" type="button" aria-label="All maps">←<span> Maps</span></button>
     <input id="title" aria-label="Map title" maxlength="120" autocomplete="off">
+    <button type="button" class="themeBtn" aria-label="Switch day or night view"></button>
     <button type="button" id="undoTop" aria-label="Undo"><span aria-hidden="true">↶</span><b> Undo</b></button>
     <div class="sp"></div>
     <div id="who" aria-label="Show ideas owned by"></div>
@@ -201,9 +204,16 @@ body.ro .edit-only{display:none!important}
 #toast button{min-height:34px;background:none;color:inherit;border-color:color-mix(in srgb,var(--bg) 35%,transparent);font-weight:600}
 #modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,15,.35)}
 #nameBox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,15,.35)}
+#whoBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+#whoBtns button{min-height:52px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;justify-content:flex-start}
+#whoBtns button i{width:12px;height:12px;border-radius:50%;background:var(--oc)}
+#whoBtns button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#nameForm .else{margin:12px 0 6px;font-size:14px}
+#nameForm .row input{flex:1;margin:0}
+#nameX{margin-top:10px;border:0;background:none;color:var(--mute)}
 .face.me{cursor:pointer}
 #modal label{display:block;font-size:14px;color:var(--mute)}
-@media(max-width:600px){#hint{bottom:70px;font-size:12px}#dock{bottom:8px;gap:4px;padding:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#dock button{padding:0 10px;font-size:14px;flex:none}#dock #sw{flex:none}#mapv .top{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}#mapv .top .sp{display:none}#title{flex:1 1 0;min-width:0}#who{order:9;max-width:none;width:100%}#undoTop b{display:none}#back span{display:none}#back{padding:0 8px}#undoTop{min-height:40px;width:40px;justify-content:center;padding:0}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
+@media(max-width:600px){#hint{bottom:70px;font-size:12px}#dock{bottom:8px;gap:4px;padding:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#dock button{padding:0 10px;font-size:14px;flex:none}#dock #sw{flex:none}#mapv .top{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}#mapv .top .sp{display:none}#title{flex:1 1 0;min-width:0}#who{order:9;max-width:none;width:100%}#undoTop b{display:none}#mapv .themeBtn{min-height:40px;padding:0 10px}#back span{display:none}#back{padding:0 8px}#undoTop{min-height:40px;width:40px;justify-content:center;padding:0}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
 </style>
   <div id="dock" role="toolbar" aria-label="Map tools">
     <button type="button" data-a="child" data-need="any" class="edit-only">+ Child</button>
@@ -224,7 +234,7 @@ body.ro .edit-only{display:none!important}
 
 <div id="ownPop" class="hide" role="dialog" aria-label="Owners"><h3>Who owns this?</h3><div id="ownList"></div><form id="ownAdd"><input id="ownIn" placeholder="Add a person" maxlength="30" autocomplete="off"><button type="submit">Add</button></form></div>
 <div id="detPop" class="hide" role="dialog" aria-label="Details"><form id="detForm"><h3>Details</h3><label for="detNote">Note or goal (shows under the idea)</label><input id="detNote" maxlength="160" autocomplete="off"><label for="detAsana">Asana link</label><input id="detAsana" type="url" placeholder="https://app.asana.com/…" autocomplete="off"><label for="detDoc">Doc link</label><input id="detDoc" type="url" placeholder="https://docs.google.com/…" autocomplete="off"><div class="row"><button type="button" id="detX">Cancel</button><button class="pri" type="submit">Save</button></div></form></div>
-<div id="nameBox" class="hide" role="dialog" aria-label="Your name"><form id="nameForm" class="card"><h2>Your name</h2><p>Shown on your cursor so others know who's editing.</p><input id="nameIn" maxlength="40" autocomplete="name" placeholder="Your name"><div class="row"><button class="pri" type="submit">Save</button><button type="button" id="nameX">Cancel</button></div></form></div>
+<div id="nameBox" class="hide" role="dialog" aria-label="Who's this?"><form id="nameForm" class="card"><h2>Who's this?</h2><p>Tap your name. It shows on your cursor so the team knows who's editing.</p><div id="whoBtns"></div><p class="else">Someone else?</p><div class="row"><input id="nameIn" maxlength="40" autocomplete="name" placeholder="Type a name"><button type="submit">Save</button></div><button type="button" id="nameX">Cancel</button></form></div>
 <div id="toast" class="hide" role="status"></div>
 <div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mh">
   <form class="card" id="pwForm">
@@ -240,5 +250,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=11"></script>
 </body></html>
