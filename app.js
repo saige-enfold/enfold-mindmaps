@@ -169,7 +169,27 @@ async function newMap(){const id=gid(),rid=gid(),now=Date.now();try{await R(`nod
 async function delMap(id){try{await R('nodes/'+id).remove();await R('presence/'+id).remove();await R('maps/'+id).remove();toast('Map deleted')}catch(e){toast("Couldn't delete the map.")}}
 $('#newBtn').onclick=newMap;
 $('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j.nodes!=='object')throw 0;const id=gid(),now=Date.now(),ns={};let root=null;for(const [k,v] of Object.entries(j.nodes)){if(!/^[a-z0-9]{4,40}$/.test(k)||!v||typeof v!=='object')continue;const n=clean({text:String(v.text||'').slice(0,2000),parent:typeof v.parent==='string'?v.parent:null,order:Number(v.order)||0,side:v.side==='l'?'l':v.side==='r'?'r':null,color:Number.isInteger(v.color)?v.color:null,collapsed:v.collapsed?true:null,note:typeof v.note==='string'?v.note.slice(0,160):null,asana:typeof v.asana==='string'&&/^https:\/\//.test(v.asana)?v.asana:null,doc:typeof v.doc==='string'&&/^https:\/\//.test(v.doc)?v.doc:null,owners:v.owners&&typeof v.owners==='object'?Object.fromEntries(Object.keys(v.owners).filter(x=>/^[a-z0-9]{4,40}$/.test(x)).map(x=>[x,true])):null,at:now});ns[k]=n;if(!n.parent)root=k}if(!root)throw 0;if(j.people&&typeof j.people==='object')for(const [pk,pv] of Object.entries(j.people))if(/^[a-z0-9]{4,40}$/.test(pk)&&pv&&typeof pv.name==='string'&&!people.has(pk))await R('people/'+pk).set({name:pv.name.slice(0,30),color:(pv.color|0)%8});await R('nodes/'+id).set(ns);await R('maps/'+id).set({title:String(j.title||'Imported map').slice(0,120),root,createdAt:now,updatedAt:now});toast('Map imported')}catch(_){toast("That file isn't a map export.")}};
-$('#expBtn').onclick=()=>{if(!mapId)return;const m=maps.get(mapId)||{};const used=new Set();for(const n of nodes.values())for(const p in (n.owners||{}))used.add(p);const data={title:m.title||'Untitled map',nodes:Object.fromEntries(nodes),people:Object.fromEntries([...used].filter(p=>people.has(p)).map(p=>[p,people.get(p)]))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=(m.title||'map').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.json';document.body.append(a);a.click();a.remove()};
+function exportJson(){if(!mapId)return;const m=maps.get(mapId)||{};const used=new Set();for(const n of nodes.values())for(const p in (n.owners||{}))used.add(p);const data={title:m.title||'Untitled map',nodes:Object.fromEntries(nodes),people:Object.fromEntries([...used].filter(p=>people.has(p)).map(p=>[p,people.get(p)]))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=(m.title||'map').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.json';document.body.append(a);a.click();a.remove()}
+$('#expBtn').onclick=e=>{e.stopPropagation();$('#expMenu').classList.toggle('hide')};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#expMenu')&&!e.target.closest('#expBtn'))$('#expMenu').classList.add('hide')});
+$('#expJson').onclick=()=>{$('#expMenu').classList.add('hide');exportJson()};
+$('#expPdf').onclick=()=>{$('#expMenu').classList.add('hide');printMap()};
+let printing=null;
+function printMap(){if(!mapId)return;if(editing)commit();const ids=Object.keys(pos);if(!ids.length)return;
+ const prevSel=sel;sel=null;updSel(false);
+ let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}
+ const pad=48,head=90,W=Math.ceil(c-a+pad*2),H=Math.ceil(d-b+pad*2+head);
+ const m=maps.get(mapId)||{},title=m.title||'Mind map',today=new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+ const ph=$('#printHead');ph.textContent=title;const sp=document.createElement('span');sp.textContent='Snapshot '+today+(focusP&&people.has(focusP)?' · showing '+people.get(focusP).name:'');ph.append(sp);
+ const st=document.createElement('style');st.id='printPage';st.textContent=`@page{size:${W}px ${H}px;margin:0}`;document.head.append(st);
+ const root=document.documentElement,prevTheme=root.dataset.theme;root.dataset.theme='light';
+ const mv=$('#mapv');mv.style.setProperty('--pw',W+'px');mv.style.setProperty('--ph',H+'px');
+ const prevTitle=document.title;document.title=(title+' '+new Date().toLocaleDateString('en-CA')).replace(/[^\w\- ]+/g,' ').replace(/\s+/g,' ').trim();
+ document.body.classList.add('printing');world.style.transform=`translate(${pad-a}px,${pad+head-b}px) scale(1)`;
+ printing={prevSel,prevTheme,prevTitle,st};
+ setTimeout(()=>{try{window.print()}catch(_){}finally{if(!window.matchMedia||!('onafterprint' in window))endPrint()}},50)}
+function endPrint(){if(!printing)return;const p=printing;printing=null;document.body.classList.remove('printing');p.st.remove();const root=document.documentElement;if(p.prevTheme)root.dataset.theme=p.prevTheme;else delete root.dataset.theme;document.title=p.prevTitle;sel=p.prevSel;updSel(false);applyView()}
+addEventListener('afterprint',endPrint);
 
 /* ---- map view ---- */
 function openMap(id){const pe=pendingEdit;closeMap();pendingEdit=pe;mapId=id;fitted=false;sel=null;show('mapv');const m=maps.get(id);$('#title').value=m?(m.title||''):'';view={x:stage.clientWidth/2,y:(stage.clientHeight-80)/2,k:1};applyView();status();

@@ -90,6 +90,23 @@ body.ro .edit-only{display:none!important}
 .chip.busy{color:var(--acc)}
 .btn{display:inline-grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
 #expBtn{min-height:30px;cursor:pointer;background:none}
+#expMenu{position:fixed;top:56px;right:12px;z-index:40;display:grid;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:200px}
+#expMenu button{border:0;background:none;text-align:left;min-height:40px;border-radius:8px}
+#expMenu button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#printHead{display:none}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+ body.printing>*:not(#mapv){display:none!important}
+ body.printing #mapv{position:absolute;left:0;top:0;right:auto;bottom:auto;width:var(--pw);height:var(--ph);display:block}
+ body.printing #mapv>*:not(#stage):not(#printHead){display:none!important}
+ body.printing #printHead{display:block;z-index:5;position:absolute;left:48px;top:28px;font:700 26px/1.2 Inter,system-ui,sans-serif;color:#17181c}
+ body.printing #printHead span{display:block;font-weight:400;font-size:13px;color:#6b6d75;margin-top:4px}
+ body.printing #stage{position:absolute;inset:0;overflow:visible;background:#fff!important}
+ body.printing #curs,body.printing .tg{display:none!important}
+ body.printing .node.sel,body.printing .node.peer{box-shadow:none}
+ body.printing .node.peer::after{display:none}
+}
 .face{width:30px;height:30px;border-radius:50%;margin-left:-6px;display:grid;place-items:center;color:#fff;font:600 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid var(--panel);background:var(--c)}
 #home .top{flex-wrap:wrap}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;outline:none;background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);cursor:grab}
@@ -159,9 +176,11 @@ body.ro .edit-only{display:none!important}
     <div class="sp"></div>
     <div id="who" aria-label="Show ideas owned by"></div>
     <div id="faces" aria-label="People here" title="Click your circle to set your name"></div>
-    <button type="button" id="expBtn" class="chip">Export</button>
+    <button type="button" id="expBtn" class="chip" aria-haspopup="true">Export</button>
+    <div id="expMenu" class="hide" role="menu"><button type="button" id="expPdf" role="menuitem">PDF snapshot</button><button type="button" id="expJson" role="menuitem">Backup file (.json)</button></div>
     <span class="chip" id="status" aria-live="polite">All changes saved</span>
   </header>
+  <div id="printHead"></div>
   <div id="stage" tabindex="0" aria-label="Mind map canvas"><div id="world"><svg id="edges"></svg><div id="curs"></div></div></div>
 
 <style>
@@ -215,5 +234,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body></html>
