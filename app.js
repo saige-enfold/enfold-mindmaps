@@ -195,7 +195,7 @@ let printing=null;
 function printMap(){if(!mapId)return;if(editing)commit();const ids=Object.keys(pos);if(!ids.length)return;
  const prevSel=sel;sel=null;updSel(false);
  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of ids){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w);d=Math.max(d,p.y+p.h)}
- const pad=48,head=110,W=Math.ceil(c-a+pad*2),H=Math.ceil(d-b+pad*2+head);
+ const pad=48,head=170,W=Math.ceil(c-a+pad*2),H=Math.ceil(d-b+pad*2+head);
  const m=maps.get(mapId)||{},title=m.title||'Mind map',today=new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
  const ph=$('#printHead');ph.replaceChildren();const asof=document.createElement('span');asof.className='asof';asof.textContent='As of '+new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});const tt=document.createElement('span');tt.className='ttl';tt.textContent=title;ph.append(asof,tt);if(focusP&&people.has(focusP)){const sp=document.createElement('span');sp.className='sub';sp.textContent='Showing '+people.get(focusP).name+"'s ideas";ph.append(sp)}
  const st=document.createElement('style');st.id='printPage';st.textContent=`@page{size:${W}px ${H}px;margin:0}`;document.head.append(st);
