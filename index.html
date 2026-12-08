@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enfold Mind Maps</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, tactile studio tool; nothing in the way of thinking
+   IDEA   an ink sketch on a fresh sheet: ideas branch outward in coloured ink
+   PICTURE the live map itself fills the screen
+   COLOUR white paper, near-black ink, six committed branch inks
+   TYPE / LAYOUT  Source Serif 4 throughout; slim top bar, full-bleed canvas, floating dock */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121317);--ink:light-dark(#17181c,#ecebe6);--mute:light-dark(#6b6d75,#9a9ca4);--line:light-dark(#e4e4e0,#2c2e35);--panel:light-dark(#fff,#1b1d22);--dot:light-dark(#d9d9d4,#2c2e35);--acc:light-dark(#2747d9,#8ea0ff);--shadow:0 10px 30px light-dark(rgba(20,20,30,.13),rgba(0,0,0,.55));
+--p0:light-dark(#2747d9,#8ea0ff);--p1:light-dark(#d9480f,#ff8f63);--p2:light-dark(#0b8f6a,#41d3a4);--p3:light-dark(#b0287a,#f27cc2);--p4:light-dark(#b87f00,#f2c14e);--p5:light-dark(#6b3fd4,#b49bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Serif 4",Georgia,serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+body.ro .edit-only{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.center{position:fixed;inset:0;display:grid;place-items:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;width:min(400px,100%);box-shadow:var(--shadow)}
+.card h1,.card h2{margin:0 0 6px;font-size:32px;line-height:1.05}
+.card p{margin:0 0 18px;color:var(--mute)}
+.card input{width:100%;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);margin-bottom:12px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px}
+.err{color:#c0392b;margin:10px 0 0!important;min-height:1.4em}
+.note{font-size:14px;margin:16px 0 0!important}
+#bootMsg{color:var(--mute);font-size:18px;text-align:center;max-width:420px}
+</style>
+<section id="boot" class="center"><p id="bootMsg">Opening…</p></section>
+<section id="gate" class="center hide">
+  <form class="card" id="gateForm">
+    <h1>Mind maps</h1>
+    <p>Enter the team password to open the shared maps.</p>
+    <input type="text" id="gateName" autocomplete="name" placeholder="Your name" aria-label="Your name" maxlength="40" required>
+    <input type="password" id="gatePw" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+    <button class="pri" type="submit">Open maps</button>
+    <button type="button" id="gateCreate" class="hide">Start a new space with this password</button>
+    <p class="err" id="gateErr" aria-live="polite"></p>
+  </form>
+</section>
+
+<style>
+#home{position:fixed;inset:0;overflow:auto;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.3px) 0 0/24px 24px}
+.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,16px)}
+.top .sp{flex:1}
+#home .top{padding-top:clamp(24px,5vw,56px)}
+#home h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05}
+#count{color:var(--mute);margin:4px max(4vw,16px) 0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding:24px max(4vw,16px) 60px;max-width:1240px}
+.mc{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.mc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.mc svg{display:block;width:100%;height:120px;border-bottom:1px solid var(--line)}
+.mc .mb{padding:12px 14px 6px}
+.mc .mt{font-weight:600;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.mc .mu{color:var(--mute);font-size:14px}
+.mc .mf{display:flex;align-items:center;gap:8px;padding:0 8px 8px 14px;margin-top:auto;font-size:14px}
+.mc .mf .sp{flex:1}
+.mc .mf button{min-height:36px;padding:0 10px;font-size:14px;border:0;background:none;color:var(--mute)}
+.mc .mf button.danger{color:#c0392b;font-weight:600}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--mute);font-size:18px}
+.empty button{margin-top:14px}
+</style>
+<section id="home" class="hide">
+  <header class="top"><h1>Mind maps</h1><div class="sp"></div><label class="btn" for="importIn">Import</label><input type="file" id="importIn" accept=".json,application/json" class="hide"><button id="lockBtn" type="button">Password</button><button id="outBtn" type="button">Lock</button><button id="newBtn" class="pri" type="button">New map</button></header>
+  <p id="count"></p>
+  <div id="list" class="grid"></div>
+</section>
+
+<style>
+#mapv{position:fixed;inset:0;display:flex;flex-direction:column}
+#mapv .top{border-bottom:1px solid var(--line);padding:8px max(2vw,10px);background:var(--panel);z-index:5}
+#back{border:0;background:none;padding:0 10px;color:var(--mute)}
+#title{flex:0 1 380px;font-size:20px;font-weight:600;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:none;min-height:40px}
+#title:hover,#title:focus{border-color:var(--line)}
+#faces{display:flex;align-items:center}
+#faces .more{font-size:13px;color:var(--mute);margin-left:6px}
+.chip{font-size:13px;color:var(--mute);white-space:nowrap;padding:4px 10px;border-radius:20px;border:1px solid var(--line)}
+.chip.busy{color:var(--acc)}
+.btn{display:inline-grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
+#expBtn{min-height:30px;cursor:pointer;background:none}
+.face{width:30px;height:30px;border-radius:50%;margin-left:-6px;display:grid;place-items:center;color:#fff;font:600 13px/1 "Source Serif 4",Georgia,serif;border:2px solid var(--panel);background:var(--c)}
+#home .top{flex-wrap:wrap}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;outline:none;background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);cursor:grab}
+#stage:active{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke-linecap:round}
+.node{position:absolute;left:0;top:0;width:max-content;max-width:240px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none;cursor:pointer}
+.node.new{animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;scale:.9}}
+.node.d1{font-weight:600;font-size:17px;padding:9px 15px;border-width:2px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.node.root{background:var(--ink);color:var(--bg);border:0;font-size:22px;font-weight:700;padding:14px 22px;border-radius:16px;max-width:300px;text-align:center}
+.node .t{display:block;min-width:1ch;outline:none}
+.node .t:empty::before{content:"New idea";color:var(--mute);font-weight:400}
+.node.root .t:empty::before{color:inherit;opacity:.6}
+.node.editing{cursor:text;user-select:text;-webkit-user-select:text}
+.node.sel{box-shadow:0 0 0 3px var(--acc)}
+.node.peer:not(.sel){box-shadow:0 0 0 2px var(--pc)}
+.node.peer::after{content:attr(data-who);position:absolute;left:0;bottom:calc(100% + 5px);font:600 12px/1 "Source Serif 4",Georgia,serif;padding:4px 7px;border-radius:6px;background:var(--pc);color:#fff;white-space:nowrap;pointer-events:none}
+.node.drop{box-shadow:0 0 0 3px var(--acc),0 0 0 8px color-mix(in srgb,var(--acc) 22%,transparent)}
+.node.drop-b{box-shadow:0 -5px 0 -1px var(--acc)}.node.drop-a{box-shadow:0 5px 0 -1px var(--acc)}
+.node.dragging{opacity:.3}
+.ghost{position:fixed!important;width:max-content;z-index:60;pointer-events:none;opacity:.92;box-shadow:var(--shadow)}
+.tg{position:absolute;top:50%;right:-13px;margin-top:-12px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--c);background:var(--bg);color:var(--c);font-size:11px;font-weight:700;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.tg::after{content:"";position:absolute;inset:-10px}
+.node:hover .tg,.node.sel .tg,.tg.closed{opacity:1}
+.node.l .tg{right:auto;left:-13px}
+#curs{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
+.cur{position:absolute;left:0;top:0;transform-origin:0 0}
+.cur svg{display:block}
+.cur span{position:absolute;left:14px;top:17px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:7px;color:#fff;white-space:nowrap}
+</style>
+<section id="mapv" class="hide">
+  <header class="top">
+    <button id="back" type="button">← Maps</button>
+    <input id="title" aria-label="Map title" maxlength="120" autocomplete="off">
+    <div class="sp"></div>
+    <div id="faces" aria-label="People here"></div>
+    <button type="button" id="expBtn" class="chip">Export</button>
+    <span class="chip" id="status" aria-live="polite">All changes saved</span>
+  </header>
+  <div id="stage" tabindex="0" aria-label="Mind map canvas"><div id="world"><svg id="edges"></svg><div id="curs"></div></div></div>
+
+<style>
+#dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:10;width:max-content;max-width:calc(100% - 20px)}
+#dock button{min-height:42px;padding:0 12px;font-size:15px}
+#dock .sep{width:1px;height:28px;background:var(--line);margin:0 2px}
+#sw{display:flex;gap:2px}
+#sw button{width:34px;padding:0;border:0;background:none;display:grid;place-items:center}
+#sw button i{width:20px;height:20px;border-radius:50%;background:var(--c)}
+#hint{transition:opacity .6s;position:fixed;left:50%;transform:translateX(-50%);bottom:84px;margin:0;font-size:14px;color:var(--mute);text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:70;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100% - 24px)}
+#toast button{min-height:34px;background:none;color:inherit;border-color:color-mix(in srgb,var(--bg) 35%,transparent);font-weight:600}
+#modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,15,.35)}
+#modal label{display:block;font-size:14px;color:var(--mute)}
+@media(max-width:600px){#hint{display:none}#dock{bottom:8px;gap:4px;padding:6px}#dock button{padding:0 9px;font-size:14px}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
+</style>
+  <div id="dock" role="toolbar" aria-label="Map tools">
+    <button type="button" data-a="child" data-need="any" class="edit-only">+ Child</button>
+    <button type="button" data-a="sib" data-need="any" class="edit-only">+ Sibling</button>
+    <button type="button" data-a="edit" data-need="any" class="edit-only">Edit</button>
+    <span id="sw" class="edit-only" aria-label="Branch colour"></span>
+    <button type="button" data-a="del" data-need="nonroot" class="edit-only">Delete</button>
+    <button type="button" data-a="undo" class="edit-only">Undo</button>
+    <span class="sep edit-only"></span>
+    <button type="button" data-a="out" aria-label="Zoom out">−</button>
+    <button type="button" data-a="fit">Fit</button>
+    <button type="button" data-a="in" aria-label="Zoom in">+</button>
+  </div>
+  <p id="hint" class="edit-only">Tab adds a child · Enter adds a sibling · Start typing to rename · Drag an idea onto another to move it · Ctrl+scroll or pinch to zoom</p>
+</section>
+
+<div id="toast" class="hide" role="status"></div>
+<div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mh">
+  <form class="card" id="pwForm">
+    <h2 id="mh">Page password</h2>
+    <p id="pwState">Everyone on the team uses this one password.</p>
+    <label for="pwNew">New password</label>
+    <input type="password" id="pwNew" autocomplete="new-password" minlength="4" required>
+    <div class="row"><button class="pri" type="submit">Save password</button><button type="button" id="pwClose">Close</button></div>
+    <p class="note">Changing it moves every map to the new password. Anyone still on the old one is sent back to this screen and needs the new password.</p>
+  </form>
+</div>
+
+<script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="app.js"></script>
+</body></html>
