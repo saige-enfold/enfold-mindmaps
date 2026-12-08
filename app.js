@@ -74,7 +74,7 @@ function render(){if(!mapId)return;buildKids();const r=rootId(),vis=[],depth={},
  pos=r?layout(r,vis):{};
  for(const id of vis){const p=pos[id],el=els.get(id);el.style.transform=`translate(${p.x}px,${p.y}px)`;el.classList.toggle('l',p.dir<0)}
  requestAnimationFrame(()=>{for(const el of world.querySelectorAll('.node.new'))el.classList.remove('new')});
- let s='';for(const id of vis){if(id===r)continue;const n=nodes.get(id),p=pos[n.parent],c=pos[id];if(!p||!c)continue;const d=c.dir,x1=d>0?p.x+p.w:p.x,y1=p.y+p.h/2,x2=d>0?c.x:c.x+c.w,y2=c.y+c.h/2,mx=(x1+x2)/2;s+=`<path d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" style="stroke:${col(colors[id])};stroke-width:${depth[id]===1?3:2}px"/>`}
+ let s='';for(const id of vis){if(id===r)continue;const n=nodes.get(id),p=pos[n.parent],c=pos[id];if(!p||!c)continue;const d=c.dir,x1=d>0?p.x+p.w:p.x,y1=p.y+p.h/2,x2=d>0?c.x:c.x+c.w,y2=c.y+c.h/2,mx=(x1+x2)/2;s+=`<path d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" style="stroke:${col(colors[id])};stroke-width:${depth[id]===1?3:2}px${focusP&&!sub(id).some(x=>{const m=nodes.get(x);return m&&m.owners&&m.owners[focusP]})?';opacity:.12':''}"/>`}
  edges.innerHTML=s;updSel(false);renderWho();if(!$('#ownPop').classList.contains('hide'))renderOwn();
  if(pendingEdit&&els.has(pendingEdit)){const id=pendingEdit;pendingEdit=null;startEdit(id)}
  if(!fitted&&vis.length){fitted=true;fit()}
