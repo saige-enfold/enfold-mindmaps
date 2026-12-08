@@ -113,6 +113,15 @@ body.ro .edit-only{display:none!important}
 .node.drop-b{box-shadow:0 -5px 0 -1px var(--acc)}.node.drop-a{box-shadow:0 5px 0 -1px var(--acc)}
 .node.dragging{opacity:.3}
 .ghost{position:fixed!important;width:max-content;z-index:60;pointer-events:none;opacity:.92;box-shadow:var(--shadow)}
+.node .nt{display:block;font-size:13px;font-weight:400;line-height:1.35;color:var(--mute);margin-top:3px}
+.node.root .nt{color:inherit;opacity:.75}
+.node .lks{display:flex;gap:5px;margin-top:6px}
+.lk{font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--bg);cursor:pointer}
+.lk:hover{border-color:var(--acc);color:var(--acc)}
+#detPop label{display:block;font-size:13px;color:var(--mute);margin:8px 6px 4px}
+#detPop input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+#detPop .row{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}
+#detPop .row button{min-height:40px}
 .node .o{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .ob{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;line-height:1.4;color:#fff;background:var(--oc);white-space:nowrap}
 .node.dim{opacity:.22}
@@ -121,7 +130,7 @@ body.ro .edit-only{display:none!important}
 #who button i{width:9px;height:9px;border-radius:50%;background:var(--oc)}
 #who button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #who .lab{font-size:13px;color:var(--mute);white-space:nowrap}
-#ownPop{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px}
+#ownPop,#detPop{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px}
 #ownPop h3{margin:2px 6px 8px;font-size:14px;color:var(--mute);font-weight:600}
 #ownList{display:grid;gap:2px;max-height:260px;overflow:auto}
 .orow{display:flex;align-items:center;gap:6px}
@@ -176,6 +185,7 @@ body.ro .edit-only{display:none!important}
     <button type="button" data-a="sib" data-need="any" class="edit-only">+ Sibling</button>
     <button type="button" data-a="edit" data-need="any" class="edit-only">Edit</button>
     <button type="button" data-a="own" data-need="any" class="edit-only">Owner</button>
+    <button type="button" data-a="det" data-need="any" class="edit-only">Details</button>
     <span id="sw" class="edit-only" aria-label="Branch colour"></span>
     <button type="button" data-a="del" data-need="nonroot" class="edit-only">Delete</button>
     <button type="button" data-a="undo" class="edit-only">Undo</button>
@@ -188,6 +198,7 @@ body.ro .edit-only{display:none!important}
 </section>
 
 <div id="ownPop" class="hide" role="dialog" aria-label="Owners"><h3>Who owns this?</h3><div id="ownList"></div><form id="ownAdd"><input id="ownIn" placeholder="Add a person" maxlength="30" autocomplete="off"><button type="submit">Add</button></form></div>
+<div id="detPop" class="hide" role="dialog" aria-label="Details"><form id="detForm"><h3>Details</h3><label for="detNote">Note or goal (shows under the idea)</label><input id="detNote" maxlength="160" autocomplete="off"><label for="detAsana">Asana link</label><input id="detAsana" type="url" placeholder="https://app.asana.com/…" autocomplete="off"><label for="detDoc">Doc link</label><input id="detDoc" type="url" placeholder="https://docs.google.com/…" autocomplete="off"><div class="row"><button type="button" id="detX">Cancel</button><button class="pri" type="submit">Save</button></div></form></div>
 <div id="nameBox" class="hide" role="dialog" aria-label="Your name"><form id="nameForm" class="card"><h2>Your name</h2><p>Shown on your cursor so others know who's editing.</p><input id="nameIn" maxlength="40" autocomplete="name" placeholder="Your name"><div class="row"><button class="pri" type="submit">Save</button><button type="button" id="nameX">Cancel</button></div></form></div>
 <div id="toast" class="hide" role="status"></div>
 <div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mh">
@@ -204,5 +215,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body></html>
