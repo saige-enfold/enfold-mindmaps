@@ -93,7 +93,7 @@ function nav(k){const id=sel,n=nodes.get(id),P=pos[id],r=rootId();if(!n||!P)retu
 /* ---- pointer ---- */
 const pts=new Map();let pan=null,pinch=null,drag=null,lastCur=0,lastTap={id:null,t:0};
 function cancelDrag(){if(!drag)return;clearTimeout(drag.timer);if(drag.on){drag.g&&drag.g.remove();els.get(drag.id)?.classList.remove('dragging');clearDrop()}els.get(drag.id)?.classList.remove('lift');drag=null}
-function startPinch(){const [p,q]=[...pts.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,k:view.k};pan=null}
+function startPinch(){const [p,q]=[...pts.values()];const r=stage.getBoundingClientRect(),mx=(p.x+q.x)/2-r.left,my=(p.y+q.y)/2-r.top;pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,k:view.k,wx:(mx-view.x)/view.k,wy:(my-view.y)/view.k};pan=null}
 let lastPT='mouse';stage.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse';if(e.button>0||e.target.closest('.tg')||e.target.closest('a.lk'))return;
  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pts.size>=2){cancelDrag();startPinch();try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
@@ -107,7 +107,7 @@ let lastPT='mouse';stage.addEventListener('pointerdown',e=>{lastPT=e.pointerType
  pan={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false}});
 stage.addEventListener('pointermove',e=>{const now=performance.now();if(e.pointerType==='mouse'&&now-lastCur>70){lastCur=now;const Rc=stage.getBoundingClientRect();pres({cur:{x:Math.round((e.clientX-Rc.left-view.x)/view.k),y:Math.round((e.clientY-Rc.top-view.y)/view.k)}})}
  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];zoomTo((p.x+q.x)/2,(p.y+q.y)/2,pinch.k*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d);return}
+ if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];const r=stage.getBoundingClientRect(),mx=(p.x+q.x)/2-r.left,my=(p.y+q.y)/2-r.top;const k2=Math.min(2.5,Math.max(.2,pinch.k*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d));view.k=k2;view.x=mx-pinch.wx*k2;view.y=my-pinch.wy*k2;applyView();return}
  if(drag&&drag.touch&&!drag.armed){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8){clearTimeout(drag.timer);drag=null}}
  if(drag&&(!drag.touch||drag.armed)){if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>(drag.touch?3:6)){const el=els.get(drag.id);if(!el){drag=null;return}drag.on=true;el.classList.remove('lift');try{stage.setPointerCapture(e.pointerId)}catch(_){}const g=el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','peer','new','lift');g.style.transform='';document.body.append(g);drag.g=g;drag.bad=new Set(sub(drag.id));el.classList.add('dragging')}
   if(drag.on){const ox=drag.touch?-20:12,oy=drag.touch?-60:10;drag.g.style.left=e.clientX+ox+'px';drag.g.style.top=e.clientY+oy+'px';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node:not(.ghost)'),tid=t&&!drag.bad.has(t.dataset.id)?t.dataset.id:null;let mode='drop';if(tid&&tid!==rootId()){const b=t.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;mode=f<.28?'drop-b':f>.72?'drop-a':'drop'}clearDrop();if(tid){els.get(tid)?.classList.add(mode);drag.t=tid;drag.mode=mode}else drag.t=null}return}
