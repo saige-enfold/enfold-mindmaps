@@ -167,7 +167,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ownPop').classL
 document.addEventListener('pointerdown',e=>{const P=$('#detPop');if(!P.classList.contains('hide')&&!P.contains(e.target)&&!e.target.closest('[data-a=det]'))P.classList.add('hide')});
 /* ---- people here ---- */
 let presQ={},presT=0;
-function pres(p){if(!myPres)return;Object.assign(presQ,p);if(presT)return;presT=setTimeout(()=>{presT=0;const q=presQ;presQ={};myPres.update(q).catch(()=>{})},60)}
+function pres(p){if(!myPres)return;Object.assign(presQ,p);if(presT)return;presT=setTimeout(()=>{presT=0;const q=presQ;presQ={};if(myName)q.name=myName;q.color=myColor;myPres.update(q).catch(()=>{})},60)}
 function initials(n){return(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
 function paintPeers(){const F=$('#faces');F.replaceChildren();curs.replaceChildren();for(const el of els.values())if(el.classList.contains('peer')){el.classList.remove('peer');delete el.dataset.who}
  const list=[{id:cid,name:myName,color:myColor,me:true},...here.filter(p=>p.id!==cid)];let n=0;
@@ -216,7 +216,7 @@ function openMap(id){const pe=pendingEdit;closeMap();pendingEdit=pe;mapId=id;fit
  const t=setTimeout(()=>toast("Can't reach this map yet. It'll show up when the connection returns."),10000);
  const nr=R('nodes/'+id),onN=s=>{clearTimeout(t);nodes=new Map(Object.entries(s.val()||{}).map(([k,v])=>[k,{...v}]));render()};nr.on('value',onN,()=>{clearTimeout(t);toast("This map couldn't load.")});offN=()=>nr.off('value',onN);
  myPres=R(`presence/${id}/${cid}`);myPres.onDisconnect().remove();myPres.set({name:myName,color:myColor,t:Date.now()}).catch(()=>{});
- const pr=R('presence/'+id),onP=s=>{here=Object.entries(s.val()||{}).map(([k,v])=>({...(v||{}),id:k}));paintPeers()};pr.on('value',onP);offP=()=>pr.off('value',onP);
+ const pr=R('presence/'+id),onP=s=>{here=Object.entries(s.val()||{}).map(([k,v])=>({...(v||{}),id:k})).filter(p=>p.id===cid||(typeof p.name==='string'&&p.name));paintPeers()};pr.on('value',onP);offP=()=>pr.off('value',onP);
  const hn=$('#hint');if(matchMedia('(pointer:coarse)').matches)hn.textContent='Tap to select · Double-tap to edit · Press and hold to move · Pinch to zoom';hn.style.opacity=1;clearTimeout(window.__ht);window.__ht=setTimeout(()=>hn.style.opacity=0,6000);stage.focus({preventScroll:true})}
 function closeMap(){$('#ownPop').classList.add('hide');$('#detPop').classList.add('hide');focusP=null;if(editing)commit();if(offN)offN();if(offP)offP();offN=offP=null;if(myPres){myPres.onDisconnect().cancel();myPres.remove().catch(()=>{});myPres=null}here=[];mapId=null;nodes=new Map();for(const el of els.values())el.remove();els.clear();edges.innerHTML='';curs.replaceChildren();pos={};pendingEdit=null}
 let titleT;$('#title').addEventListener('input',()=>{const m=mapId,v=$('#title').value.trim()||'Untitled map';clearTimeout(titleT);titleT=setTimeout(()=>{if(maps.has(m))write(R('maps/'+m).update({title:v,updatedAt:Date.now()}))},600)});
