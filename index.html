@@ -211,7 +211,7 @@ body.ro .edit-only{display:none!important}
 #nameForm .else{margin:12px 0 6px;font-size:14px}
 #nameForm .row input{flex:1;margin:0}
 #nameX{margin-top:10px;border:0;background:none;color:var(--mute)}
-.face.me{cursor:pointer}
+.face.me{cursor:pointer}.face{position:relative}.face::after{content:attr(data-name);position:absolute;top:calc(100% + 6px);right:0;white-space:nowrap;font:600 12px/1 inherit;font-family:inherit;padding:5px 8px;border-radius:6px;background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;z-index:50}.face:hover::after,.face:focus::after{opacity:1}
 #modal label{display:block;font-size:14px;color:var(--mute)}
 @media(max-width:600px){#hint{bottom:70px;font-size:12px}#dock{bottom:8px;gap:4px;padding:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#dock button{padding:0 10px;font-size:14px;flex:none}#dock #sw{flex:none}#mapv .top{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}#mapv .top .sp{display:none}#title{flex:1 1 0;min-width:0}#who{order:9;max-width:none;width:100%}#undoTop b{display:none}#mapv .themeBtn{min-height:40px;padding:0 10px}#back span{display:none}#back{padding:0 8px}#undoTop{min-height:40px;width:40px;justify-content:center;padding:0}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock [data-a=fit],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
 </style>
@@ -249,5 +249,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body></html>
