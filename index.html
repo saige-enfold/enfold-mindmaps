@@ -183,12 +183,20 @@ body.ro .edit-only{display:none!important}
     <button type="button" class="themeBtn" aria-label="Switch day or night view"></button>
     <button type="button" id="undoTop" aria-label="Undo"><span aria-hidden="true">↶</span><b> Undo</b></button>
     <div class="sp"></div>
+    <button type="button" id="weekBtn" class="chip">★ This week</button>
     <div id="who" aria-label="Show ideas owned by"></div>
     <div id="faces" aria-label="People here" title="Click your circle to set your name"></div>
     <button type="button" id="expBtn" class="chip" aria-haspopup="true">Export</button>
     <div id="expMenu" class="hide" role="menu"><button type="button" id="expPdf" role="menuitem">PDF snapshot</button><button type="button" id="expJson" role="menuitem">Backup file (.json)</button></div>
     <span class="chip" id="status" aria-live="polite">All changes saved</span>
   </header>
+  <aside id="weekView" class="hide" aria-label="This week">
+    <div class="wkHead"><h2>This week</h2><button type="button" id="wkClose" aria-label="Close">✕</button></div>
+    <p class="wkSub">Our top priorities. Tap one to find it on the map.</p>
+    <ol id="wkList"></ol>
+    <p id="wkEmpty" class="hide">Nothing here yet. Tap an idea, then ☆ This week.</p>
+    <button type="button" id="wkClear">Clear week</button>
+  </aside>
   <div id="printHead"></div>
   <div id="stage" tabindex="0" aria-label="Mind map canvas"><div id="world"><svg id="edges"></svg><div id="curs"></div></div></div>
 
@@ -214,6 +222,31 @@ body.ro .edit-only{display:none!important}
 .face.me{cursor:pointer}.face{position:relative}.face::after{content:attr(data-name);position:absolute;top:calc(100% + 6px);right:0;white-space:nowrap;font:600 12px/1 inherit;font-family:inherit;padding:5px 8px;border-radius:6px;background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;z-index:50}.face:hover::after,.face:focus::after{opacity:1}
 #modal label{display:block;font-size:14px;color:var(--mute)}
 @media(max-width:600px){#hint{bottom:70px;font-size:12px}#dock{bottom:8px;gap:4px;padding:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#dock button{padding:0 10px;font-size:14px;flex:none}#dock #sw{flex:none}#mapv .top{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}#mapv .top .sp{display:none}#title{flex:1 1 0;min-width:0}#who{order:9;max-width:none;width:100%}#undoTop b{display:none}#mapv .themeBtn{min-height:40px;padding:0 10px}#back span{display:none}#back{padding:0 8px}#undoTop{min-height:40px;width:40px;justify-content:center;padding:0}#title{font-size:17px}#back{white-space:nowrap;padding:0 6px}#dock [data-a=edit],#dock [data-a=in],#dock [data-a=out],#dock [data-a=fit],#dock .sep{display:none}#sw button{width:28px}#sw button i{width:17px;height:17px}#faces .face:nth-child(n+4){display:none}#expBtn{display:none}#status{display:none}}
+
+#weekBtn{flex:none;white-space:nowrap}#weekBtn.on,#dock [data-a=wk].on{background:color-mix(in srgb,var(--acc) 16%,var(--panel));border-color:var(--acc)}
+.wkb{display:none}.node.wk .wkb{display:block;position:absolute;top:-11px;right:-8px;font-size:12px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#weekView{position:fixed;top:64px;right:12px;bottom:90px;width:360px;max-width:calc(100% - 24px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#weekView .wkHead{display:flex;align-items:center;justify-content:space-between}
+#weekView h2{margin:0;font-size:20px}
+#wkClose{border:0;background:none;font-size:18px;min-height:36px}
+.wkSub{margin:0 0 4px;color:var(--mute);font-size:13px}
+#wkList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.wkItem{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 8%,var(--bg))}
+.wkNum{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.wkBody{flex:1;min-width:0}
+.wkTitle{display:block;border:0;background:none;padding:0;min-height:0;text-align:left;font-size:16px;font-weight:600;color:inherit;cursor:pointer}
+.wkTitle:hover{text-decoration:underline}
+.wkNote{font-size:13px;color:var(--mute);margin-top:2px}
+.wkMeta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-size:12px;color:var(--mute)}
+.wkMeta>span:first-child:not(.ob){margin-right:4px}
+.wkMeta .lk{position:static;opacity:1;box-shadow:none}
+.wkCtl{display:flex;flex-direction:column;gap:2px}
+.wkCtl button{min-height:28px;width:30px;padding:0;font-size:13px;border:0;background:none;color:var(--mute)}
+.wkCtl button:disabled{opacity:.25}
+#wkEmpty{color:var(--mute);font-size:14px}
+#wkClear{margin-top:auto;align-self:flex-start;font-size:13px;color:var(--mute)}
+body.printing #weekView{display:none}
+@media(max-width:600px){#weekView{top:auto;left:8px;right:8px;bottom:70px;width:auto;max-height:65vh}}
 </style>
   <div id="dock" role="toolbar" aria-label="Map tools">
     <button type="button" data-a="child" data-need="any" class="edit-only">+ Child</button>
@@ -221,6 +254,7 @@ body.ro .edit-only{display:none!important}
     <button type="button" data-a="edit" data-need="any" class="edit-only">Edit</button>
     <button type="button" data-a="own" data-need="any" class="edit-only">Owner</button>
     <button type="button" data-a="det" data-need="any" class="edit-only">Details</button>
+    <button type="button" data-a="wk" data-need="nonroot" class="edit-only">☆ This week</button>
     <span id="sw" class="edit-only" aria-label="Branch colour"></span>
     <button type="button" data-a="del" data-need="nonroot" class="edit-only">Delete</button>
     <span class="sep edit-only"></span>
@@ -249,5 +283,5 @@ body.ro .edit-only{display:none!important}
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyAd4WeHv8-GSVBPj7O5AJ6xUhz3q7pgfCM",authDomain:"enfold-mindmaps.firebaseapp.com",databaseURL:"https://enfold-mindmaps-default-rtdb.firebaseio.com",projectId:"enfold-mindmaps",storageBucket:"enfold-mindmaps.firebasestorage.app",messagingSenderId:"1041492810490",appId:"1:1041492810490:web:ead87cdd451b2c546c4743"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body></html>
