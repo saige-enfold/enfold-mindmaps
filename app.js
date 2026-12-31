@@ -5,7 +5,7 @@ const CUR_COLORS=['#5b7186','#b5653f','#5f7d5a','#8a5a6e','#a07a35','#7a6a9a','#
 const okC=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#6b3fd4';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const gid=()=>{const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';for(const b of crypto.getRandomValues(new Uint8Array(12)))s+=a[b%36];return s};
-let fdb=null,K=null,base='',myName='',myColor='',cid=gid();
+let fdb=null,K=null,base='',myName='',myColor='',cid=(()=>{try{const s=sessionStorage.getItem('mm-cid');if(s&&/^[a-z0-9]{8,20}$/.test(s))return s;const id=gid();sessionStorage.setItem('mm-cid',id);return id}catch(e){return gid()}})();
 let people=new Map(),focusP=null;const PC=['#5b7186','#b5653f','#5f7d5a','#8a5a6e','#a07a35','#6d6a8f','#3f7470','#a8524e'];const pcol=p=>PC[((p&&p.color)|0)%PC.length];
 let maps=new Map(),mapsReady=false,mapId=null,nodes=new Map(),offN=null,offP=null,myPres=null,fitted=false;
 let sel=null,editing=null,editBefore=null,editSaved='',editTimer=0,pendingEdit=null;
@@ -185,16 +185,29 @@ document.addEventListener('pointerdown',e=>{const P=$('#ownPop');if(!P.classList
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ownPop').classList.add('hide');$('#detPop').classList.add('hide')}});
 document.addEventListener('pointerdown',e=>{const P=$('#detPop');if(!P.classList.contains('hide')&&!P.contains(e.target)&&!e.target.closest('[data-a=det]'))P.classList.add('hide')});
 /* ---- people here ---- */
-let presQ={},presT=0;
-function pres(p){if(!myPres)return;Object.assign(presQ,p);if(presT)return;presT=setTimeout(()=>{presT=0;const q=presQ;presQ={};if(myName)q.name=myName;q.color=myColor;myPres.update(q).catch(()=>{})},60)}
+let presQ={},presT=0,presRaw={},presBeatT=0,presTickT=0;
+const tabActive=()=>document.visibilityState!=='hidden';
+function stopPresenceTimers(){clearInterval(presBeatT);clearInterval(presTickT);presBeatT=presTickT=0}
+function presenceFields(){const q={color:myColor,t:Date.now()};if(myName)q.name=myName;return q}
+function dropPresence(){if(!myPres)return;myPres.remove().catch(()=>{})}
+function announcePresence(){if(!myPres||!mapId)return;if(!tabActive()){dropPresence();return}myPres.onDisconnect().remove();myPres.update(presenceFields()).catch(()=>{})}
+function applyPresence(fromTick){const P=window.EnfoldPresence,now=Date.now(),next=P.liveSessions(P.parsePresence(presRaw),now),changed=next.map(p=>p.id+':'+(p.t||0)+':'+(p.sel||'')+':'+(p.cur&&Number.isFinite(p.cur.x)?p.cur.x+','+p.cur.y:'')).join('|')!==here.map(p=>p.id+':'+(p.t||0)+':'+(p.sel||'')+':'+(p.cur&&Number.isFinite(p.cur.x)?p.cur.x+','+p.cur.y:'')).join('|');here=next;if(mapId){for(const id of P.staleIds(presRaw,now,tabActive()?cid:null))R('presence/'+mapId+'/'+id).remove().catch(()=>{})}if(!fromTick||changed)paintPeers()}
+function syncPresence(){if(!mapId||!myPres)return;if(tabActive())announcePresence();else dropPresence();applyPresence()}
+function startPresenceTimers(){stopPresenceTimers();presBeatT=setInterval(()=>{if(tabActive())announcePresence()},(window.EnfoldPresence&&EnfoldPresence.BEAT_MS)||10000);presTickT=setInterval(()=>applyPresence(true),5000)}
+function pres(p){if(!myPres||!tabActive())return;Object.assign(presQ,p);if(presT)return;presT=setTimeout(()=>{presT=0;const q=presQ;presQ={};if(!myPres||!tabActive())return;if(myName)q.name=myName;q.color=myColor;q.t=Date.now();myPres.update(q).catch(()=>{})},60)}
 function initials(n){return(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
 function paintPeers(){const F=$('#faces');F.replaceChildren();curs.replaceChildren();for(const el of els.values())if(el.classList.contains('peer')){el.classList.remove('peer');delete el.dataset.who}
- const list=[{id:cid,name:myName,color:myColor,me:true},...here.filter(p=>p.id!==cid)];let n=0;
+ const P=window.EnfoldPresence,list=P.dedupePeople(here,{id:cid,name:myName,color:myColor,me:true});let n=0;
  for(const p of list){if(++n>6)break;const f=document.createElement('span');f.className='face';f.style.setProperty('--c',okC(p.color));f.textContent=initials(p.name);f.dataset.name=p.me?(p.name||'Set your name')+' (you)':(p.name||'Guest');if(p.me){f.classList.add('me');f.onclick=()=>openName(false)}F.append(f)}
  if(list.length>6){const s=document.createElement('span');s.className='more';s.textContent='+'+(list.length-6);F.append(s)}
  for(const p of here){if(p.id===cid)continue;const c=okC(p.color),nm=typeof p.name==='string'&&p.name?p.name.slice(0,40):'Guest';
   if(typeof p.sel==='string'&&els.has(p.sel)){const el=els.get(p.sel);el.classList.add('peer');el.style.setProperty('--pc',c);el.dataset.who=nm}
   const cu=p.cur;if(cu&&Number.isFinite(cu.x)&&Number.isFinite(cu.y)){const d=document.createElement('div');d.className='cur';d.dataset.x=cu.x;d.dataset.y=cu.y;d.style.transform=`translate(${cu.x}px,${cu.y}px) scale(${1/view.k})`;d.innerHTML='<svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l15 9-7 1.5L5.5 20z" stroke="#fff" stroke-width="1.5"/></svg>';d.querySelector('path').style.fill=c;const s=document.createElement('span');s.textContent=nm;s.style.background=c;d.append(s);curs.append(d)}}}
+document.addEventListener('visibilitychange',syncPresence);
+addEventListener('pagehide',()=>{if(myPres)dropPresence()});
+addEventListener('pageshow',syncPresence);
+document.addEventListener('freeze',()=>{if(myPres)dropPresence()});
+document.addEventListener('resume',syncPresence);
 
 /* ---- home ---- */
 function mini(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;const n=3+h%3;let s='<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';for(let i=0;i<n;i++){const side=i%2?-1:1,y=20+((h>>(i*3))%80),x=120+side*(70+((h>>(i*2))%30));s+=`<path d="M120 60C${120+side*40} 60 ${120+side*30} ${y} ${x} ${y}" style="fill:none;stroke:var(--p${(h+i)%6});stroke-width:3px;stroke-linecap:round"/><rect x="${side>0?x:x-34}" y="${y-6}" width="34" height="12" rx="6" style="fill:var(--p${(h+i)%6});opacity:.25"/>`}return s+'<rect x="96" y="50" width="48" height="20" rx="8" style="fill:var(--ink)"/></svg>'}
@@ -234,10 +247,10 @@ addEventListener('afterprint',endPrint);
 function openMap(id){const pe=pendingEdit;closeMap();pendingEdit=pe;mapId=id;fitted=false;sel=null;show('mapv');const m=maps.get(id);$('#title').value=m?(m.title||''):'';view={x:stage.clientWidth/2,y:(stage.clientHeight-80)/2,k:1};applyView();status();
  const t=setTimeout(()=>toast("Can't reach this map yet. It'll show up when the connection returns."),10000);
  const nr=R('nodes/'+id),onN=s=>{clearTimeout(t);nodes=new Map(Object.entries(s.val()||{}).map(([k,v])=>[k,{...v}]));render()};nr.on('value',onN,()=>{clearTimeout(t);toast("This map couldn't load.")});offN=()=>nr.off('value',onN);
- myPres=R(`presence/${id}/${cid}`);myPres.onDisconnect().remove();myPres.set({name:myName,color:myColor,t:Date.now()}).catch(()=>{});
- const pr=R('presence/'+id),onP=s=>{here=Object.entries(s.val()||{}).map(([k,v])=>({...(v||{}),id:k})).filter(p=>p.id===cid||(typeof p.name==='string'&&p.name));paintPeers()};pr.on('value',onP);offP=()=>pr.off('value',onP);
+ myPres=R(`presence/${id}/${cid}`);announcePresence();startPresenceTimers();
+ const pr=R('presence/'+id),onP=s=>{presRaw=s.val()||{};applyPresence()};pr.on('value',onP);offP=()=>pr.off('value',onP);
  const hn=$('#hint');if(matchMedia('(pointer:coarse)').matches)hn.textContent='Tap to select · Double-tap to edit · Press and hold to move · Pinch to zoom';hn.style.opacity=1;clearTimeout(window.__ht);window.__ht=setTimeout(()=>hn.style.opacity=0,6000);stage.focus({preventScroll:true})}
-function closeMap(){if(weekOpen){weekOpen=false;$('#weekView').classList.add('hide');$('#weekBtn').classList.remove('on');document.body.classList.remove('weekOpen')}$('#ownPop').classList.add('hide');$('#detPop').classList.add('hide');focusP=null;if(editing)commit();if(offN)offN();if(offP)offP();offN=offP=null;if(myPres){myPres.onDisconnect().cancel();myPres.remove().catch(()=>{});myPres=null}here=[];mapId=null;nodes=new Map();for(const el of els.values())el.remove();els.clear();edges.innerHTML='';curs.replaceChildren();pos={};pendingEdit=null}
+function closeMap(){if(weekOpen){weekOpen=false;$('#weekView').classList.add('hide');$('#weekBtn').classList.remove('on');document.body.classList.remove('weekOpen')}$('#ownPop').classList.add('hide');$('#detPop').classList.add('hide');focusP=null;if(editing)commit();stopPresenceTimers();if(offN)offN();if(offP)offP();offN=offP=null;if(myPres){myPres.onDisconnect().cancel();myPres.remove().catch(()=>{});myPres=null}here=[];presRaw={};mapId=null;nodes=new Map();for(const el of els.values())el.remove();els.clear();edges.innerHTML='';curs.replaceChildren();pos={};pendingEdit=null}
 let titleT;$('#title').addEventListener('input',()=>{const m=mapId,v=$('#title').value.trim()||'Untitled map';clearTimeout(titleT);titleT=setTimeout(()=>{if(maps.has(m))write(R('maps/'+m).update({title:v,updatedAt:Date.now()}))},600)});
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stage.focus()}});
 $('#back').onclick=()=>{location.hash=''};
@@ -267,7 +280,7 @@ $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwNew').value;if
  try{const k2=await keyFor(pw);if(k2===K){$('#modal').classList.add('hide');return}const s=await fdb.ref(base).get();const v=s.val()||{};delete v.presence;v.meta={createdAt:Date.now()};await fdb.ref('spaces/'+k2).set(v);const old=K;ready=false;closeMap();if(offMeta)offMeta();if(offMaps)offMaps();await fdb.ref('spaces/'+old).remove();$('#modal').classList.add('hide');$('#pwState').textContent='Everyone on the team uses this one password.';enter(k2);toast('Password changed. Share the new one with your team.')}catch(_){$('#pwState').textContent="Couldn't change the password. Nothing was moved."}};
 
 const TEAM=['Scott','Saige','Steve','Austin','Arthur'];
-function setName(n){n=String(n||'').trim().slice(0,40);if(!n)return;myName=n;ls.set('mm-name',n);const pe=[...people.values()].find(p=>String(p.name).toLowerCase()===n.toLowerCase());if(pe){myColor=pcol(pe);ls.set('mm-color',myColor)}$('#nameBox').classList.add('hide');if(myPres)myPres.update({name:myName,color:myColor}).catch(()=>{});paintPeers()}
+function setName(n){n=String(n||'').trim().slice(0,40);if(!n)return;myName=n;ls.set('mm-name',n);const pe=[...people.values()].find(p=>String(p.name).toLowerCase()===n.toLowerCase());if(pe){myColor=pcol(pe);ls.set('mm-color',myColor)}$('#nameBox').classList.add('hide');if(myPres&&tabActive())myPres.update({name:myName,color:myColor,t:Date.now()}).catch(()=>{});paintPeers()}
 function openName(force){const B=$('#whoBtns');B.replaceChildren();for(const n of TEAM){const b=document.createElement('button');b.type='button';const pe=[...people.values()].find(p=>String(p.name).toLowerCase()===n.toLowerCase());const i=document.createElement('i');i.style.setProperty('--oc',pe?pcol(pe):'var(--mute)');b.append(i,document.createTextNode(n));b.classList.toggle('on',myName===n);b.onclick=()=>setName(n);B.append(b)}
  $('#nameIn').value=TEAM.includes(myName)?'':myName;$('#nameX').classList.toggle('hide',!!force);$('#nameBox').classList.remove('hide')}
 $('#nameX').onclick=()=>$('#nameBox').classList.add('hide');
@@ -280,7 +293,7 @@ setTheme(ls.get('mm-theme')||'system');
 /* ---- start ---- */
 (async()=>{if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.databaseURL){$('#bootMsg').textContent="The site isn't connected to its database yet.";return}
  firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.database();
- fdb.ref('.info/connected').on('value',s=>{online=!!s.val();status()});
+ fdb.ref('.info/connected').on('value',s=>{online=!!s.val();status();if(online&&mapId)announcePresence()});
  myName=ls.get('mm-name')||'';myColor=ls.get('mm-color')||CUR_COLORS[Math.floor(Math.random()*CUR_COLORS.length)];ls.set('mm-color',myColor);
  const k=ls.get('mm-key');
  if(k&&/^[0-9a-f]{64}$/.test(k)){try{const s=await Promise.race([fdb.ref('spaces/'+k+'/meta').get(),new Promise((_,j)=>setTimeout(j,10000))]);if(s.exists())return enter(k)}catch(_){}}
